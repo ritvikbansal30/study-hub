@@ -1,0 +1,1 @@
+{"name": "Ritvik Study Hub", "short_name": "Study Hub", "start_url": "./", "scope": "./", "display": "standalone", "background_color": "#0f1420", "theme_color": "#0f1420", "icons": [{"src": "icon-512.png", "sizes": "512x512", "type": "image/png"}]}
