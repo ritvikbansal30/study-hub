@@ -461,7 +461,8 @@ function bind(){const m=$('#main');const dr=$('#ndrop');if(dr){['dragover','drag
  m.onclick=e=>{if(notesClick(e))return;if(!e.target.closest('input,select,textarea,summary')&&calClick(e))return;const t=e.target.closest('[data-go]');if(t&&!e.target.closest('input,select,a')){go(t.dataset.go,t.dataset.sub||null);return}
   const c=e.target.closest('[data-sub]');if(c&&!e.target.closest('input,select,a,button')){go('study',c.dataset.sub);return}
   const b=e.target.closest('button,[id]');if(!b)return;const D2=b.dataset;
-  if(D2.mk){const u=$('#mku').value;S.set('job:'+Date.now(),{subject:D2.mk,unit:u,status:'queued',at:Date.now()});toast('Queued. Your Mac will start it within 30 s.');rk();return}
+  if(D2.mk){const u=$('#mku').value,s=D.subjects.find(x=>x.code===D2.mk);const o=nModal(`<h3 style="margin:0 0 6px">Make notes with Claude?</h3><div class="sm" style="line-height:1.6"><b>${esc(s.title)}</b> · ${esc(u||'next unit without notes')}<br><span class="mut">Claude Code will run on your Mac in College_Decks/${esc(s.pipeline||'')}/_Build, follow your pipeline, research the syllabus topics and build a PDF. This uses your Claude plan and can take an hour or more.</span></div><div class="row" style="margin-top:14px"><button class="b p" id="mkgo">Yes, make notes</button><button class="b" data-x>Cancel</button></div>`);
+  o.querySelector('#mkgo').onclick=()=>{o.remove();const k='job:'+Date.now();S.set(k,{subject:D2.mk,unit:u,status:'queued',at:Date.now()});S.sync();toast('Queued');KEEP=true;render()};return}
   if(D2.jdel){S.del(D2.jdel);rk();return}
   if(D2.us){const[c,i,j]=D2.us.split(':');S.set('u:'+c+':'+i,+j);rk();return}
   if(b.id==='tgo')startStop();
