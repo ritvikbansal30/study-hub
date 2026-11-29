@@ -439,7 +439,7 @@ const tint=c=>`background:color-mix(in srgb,${c} 13%,var(--card));--c:${c}`;
 const subOf=code=>(D.subjects||[]).find(s=>s.code===code);
 /* events = exams you are sitting + your own events (internships and applications removed) */
 function events(){const o=[];
- sitting().forEach(e=>{const s=subOf(e.code);o.push({id:e.id,d:e.date,t:s?s.short:e.title,sub:e.code,ty:'exam',time:e.time,c:colOf(e.code)})});
+ sitting().forEach(e=>{const s=subOf(e.code);o.push({id:e.id,d:e.date,t:s?s.short:e.title.replace('Design and Analysis of Algorithms','DAA').replace(' (viva)',' viva'),sub:e.code,ty:'exam',time:e.time,c:colOf(e.code)})});
  S.keys('ev:').forEach(k=>{const v=S.get(k);if(v&&v.d)o.push({id:k,d:v.d,e:v.e,t:v.t,time:v.time,note:v.note,ty:'event',c:'#8a879a'})});
  return o.sort((a,b)=>a.d.localeCompare(b.d))}
 const evOn=d=>events().filter(e=>e.d<=d&&(e.e||e.d)>=d);
@@ -614,7 +614,7 @@ $('#q').oninput=e=>{const v=e.target.value.trim().toLowerCase();let o=$('#sr');i
  o.onclick=ev=>{const r=ev.target.closest('[data-i]');if(r){hits[+r.dataset.i][2]();o.remove();$('#q').value=''}}};
 if(HOSTED&&!SUPA){$('#conn').hidden=true;(async()=>{try{const dk=await claude.use('desktop');if(dk&&dk.install&&(await dk.install.state())==='available'){const b=$('#inst');b.hidden=false;b.onclick=()=>dk.install.request().catch(()=>{})}}catch{}})()}
 if(matchMedia('(max-width:640px)').matches)$('#q').placeholder='Search';
-const BUILD='1795990294';
+const BUILD='1795991393';
 if(SUPA)fetch('./index.html?v='+Date.now(),{cache:'no-store'}).then(r=>r.text()).then(async t=>{const m=t.match(/const BUILD='(\d+)'/);if(m&&m[1]!==BUILD&&sessionStorage.getItem('upd')!==m[1]){sessionStorage.setItem('upd',m[1]);try{(await caches.keys()).forEach(k=>caches.delete(k))}catch{}location.reload()}}).catch(()=>{});
 /* boot */
 S.load();
