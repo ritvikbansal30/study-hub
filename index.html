@@ -190,9 +190,9 @@ const subj=()=>D.subjects.map(s=>{const ex=exams().find(e=>e.code===s.code);cons
  const rem=units.length?st.filter(x=>x<3).length:3;return{...s,resources:resOf(s),ex,units,st,ready,rem}});
 /* ---------- views ---------- */
 const VIEWS={today,exams:examsV,study,notes:notesV,focus,grades,apply};
-const NAV=[['today','◉','Today'],['exams','▦','Calendar'],['study','✎','Study'],...(HOSTED?[['notes','▤','Notes']]:[]),['focus','◔','Focus'],['grades','Σ','Grades'],['apply','✉','Apply']];
+const NAV=[['today','◉','Today'],['exams','▦','Calendar'],['study','✎','Study'],...(HOSTED?[['notes','▤','Notes']]:[])];
 const LSG=k=>{try{return localStorage.getItem(k)}catch{return null}};
-let cur=(location.hash.slice(1).split('/')[0])||LSG('hubtab')||'today',sub=location.hash.includes('/')?location.hash.split('/')[1]:null;if(!VIEWS[cur]||(cur==='notes'&&!HOSTED))cur='today';
+let cur=(location.hash.slice(1).split('/')[0])||LSG('hubtab')||'today',sub=location.hash.includes('/')?location.hash.split('/')[1]:null;if(['focus','grades','apply'].includes(cur)||!VIEWS[cur]||(cur==='notes'&&!HOSTED))cur='today';
 function render(){$('#nav').innerHTML=NAV.map(n=>`<button data-v="${n[0]}" class="${n[0]===cur?'on':''}"><b>${n[1]}</b>${n[2]}</button>`).join('');
  const y=window.scrollY;$('#main').innerHTML=VIEWS[cur]();bind();window.scrollTo(0,KEEP?y:0);KEEP=false}
 let KEEP=false;const rk=()=>{KEEP=true;render()};
@@ -267,6 +267,7 @@ document.addEventListener('keydown',e=>{if(cur!=='exams'||['INPUT','TEXTAREA','S
 
 /* ---------- Notes (hosted): upload files or write notes, shared across devices ---------- */
 let NSUB='all',NQ='';
+const upSub=()=>{const s=document.getElementById('nsub');return s?s.value:(NSUB==='all'?'general':NSUB)};
 const NCAT={notes:'Notes',annotated:'Annotated notes',deck:'Slide decks',pyq:'Previous-year papers',syllabus:'Syllabus',assignment:'Assignments'};
 const nSize=n=>n>1e6?(n/1e6).toFixed(1)+' MB':Math.max(1,Math.round(n/1e3))+' KB';
 const nName=c=>c==='general'?'General':(D.subjects.find(s=>s.code===c)||{short:c}).short;
@@ -275,14 +276,14 @@ function nList(){let it=(D.notes||[]).filter(n=>NSUB==='all'||n.subject===NSUB);
 function notesV(){const n=(D.notes||[]).length;
  return `<h2>Notes</h2><div class="card sm mut">${n} item${n===1?'':'s'} saved. Upload PDFs, images, txt, md or csv up to 20 MB, or write a note. Saved to your private page and synced across your devices.${SUPA||Cloud.assets?'':' <b>Uploads need edit access.</b>'}</div>
  <div class="fl"><button data-ns="all" class="${NSUB==='all'?'':'off'}" style="--c:var(--acc)"><i></i>All</button>${D.subjects.map(s=>`<button data-ns="${esc(s.code)}" class="${NSUB===s.code?'':'off'}" style="--c:${colOf(s.code)}"><i></i>${esc(s.short)}</button>`).join('')}<button data-ns="general" class="${NSUB==='general'?'':'off'}" style="--c:var(--mut)"><i></i>General</button></div>
- <div class="card"><div id="ndrop" style="border:2px dashed var(--line);border-radius:14px;padding:18px;text-align:center" class="mut">Drop files here or <label class="b" style="display:inline-block;margin:0 4px;cursor:pointer">Choose files<input id="nfi" type="file" multiple hidden></label><button class="b" id="nw">Write a note</button><div class="tiny" style="margin-top:6px">Saves to: <b>${esc(NSUB==='all'?'General':nName(NSUB))}</b>. Pick a subject above first.</div></div><div style="margin-top:10px"><input id="nq" type="search" placeholder="Search note names and text" value="${esc(NQ)}" style="width:100%"></div></div>
+ <div class="card"><div id="ndrop" style="border:2px dashed var(--line);border-radius:14px;padding:18px;text-align:center" class="mut">Drop files here or <label class="b" style="display:inline-block;margin:0 4px;cursor:pointer">Choose files<input id="nfi" type="file" multiple hidden></label><button class="b" id="nw">Write a note</button><div class="row" style="justify-content:center;margin-top:10px"><label for="nsub" class="sm"><b>Subject for this upload</b></label><select id="nsub">${D.subjects.map(s=>`<option value="${esc(s.code)}" ${NSUB===s.code?'selected':''}>${esc(s.short)} · ${esc(s.code)}</option>`).join('')}<option value="general" ${NSUB==='all'||NSUB==='general'?'selected':''}>General</option></select></div></div><div style="margin-top:10px"><input id="nq" type="search" placeholder="Search note names and text" value="${esc(NQ)}" style="width:100%"></div></div>
  <div class="card" id="nlist">${nList()}</div>`}
 async function nUpload(files,sid){if(!SUPA&&!Cloud.assets){toast('Only the owner or an editor can upload files');return}let ok=0;
  for(const f of files){const type=NTYPES[extOf(f.name)];if(!type){toast(f.name+': unsupported type. Use PDF, image, txt, md or csv.');continue}if(f.size>20*1048576){toast(f.name+' is over 20 MB');continue}
   try{const r=await uploadFile(f,type);await saveNote({subject:sid,name:f.name,kind:'file',cat:'annotated',...r,mtime:Math.floor(Date.now()/1000)});ok++}catch(e){toast(f.name+': '+(e.code||'upload failed'))}}
  if(ok)toast(ok+' file'+(ok>1?'s':'')+' saved')}
 function nModal(html){const o=document.createElement('div');o.className='over';o.innerHTML='<div class="card" style="max-width:900px">'+html+'</div>';o.onclick=e=>{if(e.target===o||e.target.dataset.x!==undefined)o.remove()};document.body.append(o);return o}
-function nWrite(){const sid=NSUB==='all'?'general':NSUB;const o=nModal(`<b>New note</b> <span class="mut sm">in ${esc(nName(sid))}</span><div style="display:grid;gap:8px;margin-top:10px"><input id="nt" placeholder="Title"><textarea id="nx" rows="12" placeholder="Type or paste. Markdown is fine." style="font:13px ui-monospace,Menlo,monospace"></textarea><div class="row"><button class="b p" id="ns">Save</button><button class="b" data-x>Cancel</button></div></div>`);
+function nWrite(){const sid=upSub();const o=nModal(`<b>New note</b> <span class="mut sm">in ${esc(nName(sid))}</span><div style="display:grid;gap:8px;margin-top:10px"><input id="nt" placeholder="Title"><textarea id="nx" rows="12" placeholder="Type or paste. Markdown is fine." style="font:13px ui-monospace,Menlo,monospace"></textarea><div class="row"><button class="b p" id="ns">Save</button><button class="b" data-x>Cancel</button></div></div>`);
  o.querySelector('#ns').onclick=async()=>{const t=(o.querySelector('#nt').value.trim()||'Note '+new Date().toLocaleString('en-IN')).replace(/[\/\\]/g,'-'),x=o.querySelector('#nx').value;try{await saveNote({subject:sid,name:t.replace(/\.md$/,'')+'.md',kind:'text',cat:'notes',text:x,size:x.length,mtime:Math.floor(Date.now()/1000)});o.remove();toast('Note saved')}catch(e){toast('Could not save: '+(e.code||''))}}}
 async function nOpen(id){const n=(D.notes||[]).find(x=>x.id===id);if(!n)return;const ext=extOf(n.name).slice(1),u=n.kind==='text'?'':await noteUrl(n);let body='';
  if(n.kind==='text')body='<pre id="pv" style="white-space:pre-wrap;word-break:break-word;max-height:70vh;overflow:auto"></pre>';else if(['png','jpg','jpeg','gif','webp','svg'].includes(ext))body=`<img src="${u}" style="max-width:100%;max-height:75vh">`;else if(ext==='pdf')body=`<iframe src="${u}" style="width:100%;height:75vh;border:0"></iframe>`;else body='<pre id="pv">Loading…</pre>';
@@ -352,7 +353,7 @@ function apply(){const t=TODAY(),T=sub||'int';const st=['todo','in-progress','su
  return h}
 
 /* ---------- events ---------- */
-function bind(){const m=$('#main');const dr=$('#ndrop');if(dr){['dragover','dragenter'].forEach(x=>dr.addEventListener(x,e=>{e.preventDefault();dr.style.borderColor='var(--acc)'}));['dragleave','drop'].forEach(x=>dr.addEventListener(x,e=>{e.preventDefault();dr.style.borderColor=''}));dr.addEventListener('drop',e=>nUpload(e.dataTransfer.files,NSUB==='all'?'general':NSUB))}
+function bind(){const m=$('#main');const dr=$('#ndrop');if(dr){['dragover','dragenter'].forEach(x=>dr.addEventListener(x,e=>{e.preventDefault();dr.style.borderColor='var(--acc)'}));['dragleave','drop'].forEach(x=>dr.addEventListener(x,e=>{e.preventDefault();dr.style.borderColor=''}));dr.addEventListener('drop',e=>nUpload(e.dataTransfer.files,upSub()))}
  m.onclick=e=>{if(notesClick(e))return;if(!e.target.closest('input,select,textarea,summary')&&calClick(e))return;const t=e.target.closest('[data-go]');if(t&&!e.target.closest('input,select,a')){go(t.dataset.go,t.dataset.sub||null);return}
   const c=e.target.closest('[data-sub]');if(c&&!e.target.closest('input,select,a,button')){go('study',c.dataset.sub);return}
   const b=e.target.closest('button,[id]');if(!b)return;const D2=b.dataset;
@@ -370,7 +371,7 @@ function bind(){const m=$('#main');const dr=$('#ndrop');if(dr){['dragover','drag
   else if(D2.ap||D2.aa||D2.ax){const a=S.get('att',[]);if(D2.ax)a.splice(+D2.ax,1);else{const i=+(D2.ap??D2.aa);a[i].t++;if(D2.ap!==undefined)a[i].a++}S.set('att',a);render()}
   else if(b.id==='ladd'){const n=$('#ln').value.trim();if(n){S.set('lead:'+Date.now(),{name:n,url:$('#lu').value.trim()});render()}}
   else if(D2.ldx){S.del(D2.ldx);render()}};
- m.onchange=e=>{const t=e.target,d=t.dataset;if(t.id==='nfi'){nUpload(t.files,NSUB==='all'?'general':NSUB);t.value='';return}
+ m.onchange=e=>{const t=e.target,d=t.dataset;if(t.id==='nfi'){nUpload(t.files,upSub());t.value='';return}
   if(d.sit){S.set('sit:'+d.sit,t.checked);render()}
   else if(d.done){S.set('ds:'+d.done,t.checked?'done':'todo');render()}
   else if(d.u){S.set('u:'+d.u,+t.value);render()}
