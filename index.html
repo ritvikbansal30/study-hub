@@ -73,7 +73,7 @@ nav button{transition:.15s}nav button:hover{background:var(--accbg)}
 .chip.cont{height:7px;padding:0;font-size:0;margin-top:3px}.more{font-size:11px;color:var(--mut);margin-top:2px}
 .wk{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px}.wk .dc{min-height:260px}
 .ag .day{display:flex;gap:14px;padding:10px 0;border-bottom:1px solid var(--line)}.ag .dl{width:70px;flex:none;text-align:center}.ag .dl b{font-size:24px;display:block;line-height:1}
-.ev{display:flex;gap:10px;padding:8px 0;border-bottom:1px solid var(--line)}.ev:before{content:"";width:5px;border-radius:4px;background:var(--c);flex:none}
+.ev{display:flex;gap:10px;padding:8px 0;border-bottom:1px solid var(--line)}.ev:before{content:"";width:4px;border-radius:4px;background:var(--c);flex:none}
 .tl{display:flex;gap:3px;overflow-x:auto;padding-bottom:6px}.tl div{flex:none;width:22px;text-align:center;font-size:10px;border-radius:6px;padding:3px 0;background:var(--grnbg);color:var(--grn)}.tl .x{background:var(--acc);color:var(--bg);font-weight:700}.tl .cl2{background:var(--red);color:#fff}.tl .t{outline:2px solid var(--ink)}.tl .a{background:var(--ambbg);color:var(--amb)}
 .split{display:grid;gap:12px;grid-template-columns:minmax(0,1fr)}@media(min-width:1000px){.split.on{grid-template-columns:minmax(0,1fr) 340px}}
 html,body{overflow-x:hidden}
@@ -111,6 +111,35 @@ button.p{color:#fff}
 .scard{border-left-width:3px}
 .ring{width:44px;height:44px}.ring i{width:34px;height:34px;font-size:11px}
 .cal2 .dc{border-radius:8px;min-height:92px}.tl div{border-radius:4px}
+
+/* ---- v4 polish: segmented nav, soft violet surfaces, calmer density ---- */
+:root{--r:16px;--glow:0 1px 0 rgba(255,255,255,.04) inset,0 8px 24px -12px rgba(60,20,140,.25)}
+header{position:sticky;top:0;backdrop-filter:blur(14px);background:color-mix(in srgb,var(--bg) 80%,transparent);border-bottom:0;padding-block:12px}
+header input#q{border-radius:999px;padding:8px 16px;background:var(--card);border:1px solid var(--line);max-width:520px;margin:0 auto}
+header .b,#sync{border-radius:999px}
+@media(min-width:800px){
+ nav{top:58px;background:transparent;border:0;padding:4px 0 10px;justify-content:center}
+ nav>button{flex:none}
+ #nav{display:flex;justify-content:center}
+ #nav{gap:2px;width:max-content;margin:0 auto;background:var(--card);border:1px solid var(--line);border-radius:999px;padding:4px}
+ nav button{padding:7px 18px;border-radius:999px!important;color:var(--mut)}
+ nav button.on{background:var(--acc)!important;color:var(--bg)!important;box-shadow:none!important}
+}
+@media(max-width:799px){nav{backdrop-filter:blur(14px);background:color-mix(in srgb,var(--card) 88%,transparent);border-top:1px solid var(--line)}nav button.on{background:var(--accbg)!important;color:var(--acc)!important;border-radius:12px!important}}
+.card{border-radius:var(--r);box-shadow:var(--glow);transition:border-color .15s,transform .15s}
+.card[data-sub]:hover,.scard:hover{border-color:var(--acc);transform:translateY(-1px)}
+.hero{background:linear-gradient(140deg,color-mix(in srgb,var(--acc) 22%,var(--card)),var(--card) 70%);border:1px solid var(--line);border-radius:22px;padding:26px 26px 22px;box-shadow:var(--glow);margin-top:14px}
+.hero .count{font-size:64px}
+.hero .stat{background:color-mix(in srgb,var(--card) 70%,transparent);border:1px solid var(--line);border-radius:12px;padding:8px 14px;margin-right:8px}
+.hero .stat span{font-size:12px}
+.list .li{padding:12px 4px;border-radius:10px}.list .li:hover{background:var(--accbg)}
+.scard{border-left:0;border-top:4px solid var(--c)}
+.fl button{padding:5px 13px;font-weight:500}.fl button:not(.off){border-color:var(--c);background:color-mix(in srgb,var(--c) 14%,var(--card))}
+.ev{padding:10px 4px;border-radius:10px}.ev:hover{background:var(--accbg)}
+.ftype{flex:none;width:38px;height:44px;border-radius:8px;display:grid;place-items:center;font:700 10px var(--fd);letter-spacing:.04em;color:#fff;background:var(--c)}
+#ndrop{border-radius:16px!important;background:color-mix(in srgb,var(--accbg) 50%,transparent)}
+#nsub{border-radius:999px;padding:6px 12px}
+h2{font-size:21px}
 </style>
 </head>
 <body>
@@ -209,7 +238,7 @@ function today(){const t=TODAY(),it=allItems(),ss=subj();const ex=sitting().filt
   const logs=S.keys('log:').map(k=>S.get(k)),mins=logs.filter(l=>l.d===t).reduce((a,l)=>a+l.min,0);
  const clash=clashDays();
  const hr=new Date().getHours(),gr=hr<12?'Good morning':hr<17?'Good afternoon':'Good evening';
- return `<div class="hero"><h2>${gr}, Ritvik · ${fmt(t)}</h2>${nx?`<div class="count">${dd(t,nx.date)}<small> days</small></div><div class="what">to ${esc(nx.code)} ${esc(nx.title)} <span class="mut sm">· ${fmts(nx.date)}</span></div>`:'<div class="count">Done</div>'}<div class="row"><div class="stat"><b>${mins} min</b><span> today</span></div><div class="stat"><b>${streak()}</b><span> day streak</span></div><div class="stat"><b>${sitting().filter(e=>e.date>=t).length}</b><span> exams left</span></div><span class="sp"></span><button data-go="focus">Start focus</button></div></div>
+ return `<div class="hero"><h2>${gr}, Ritvik · ${fmt(t)}</h2>${nx?`<div class="count">${dd(t,nx.date)}<small> days</small></div><div class="what">to ${esc(nx.code)} ${esc(nx.title)} <span class="mut sm">· ${fmts(nx.date)}</span></div>`:'<div class="count">Done</div>'}<div class="row"><div class="stat"><b>${mins} min</b><span> today</span></div><div class="stat"><b>${streak()}</b><span> day streak</span></div><div class="stat"><b>${sitting().filter(e=>e.date>=t).length}</b><span> exams left</span></div></div></div>
  ${clash.length?`<div class="card sm" style="border-color:var(--red)"><b>Same day:</b> ${clash.map(c=>fmts(c.d)+' ('+c.l.join(' + ')+')').join('; ')}. Shifts not confirmed.</div>`:''}
  <h2>Coming up</h2><div class="card list">${it.slice(0,8).map(i=>`<div class="li"><span class="d">${fmts(i.d)}</span><span class="sp">${esc(i.t)}</span><span class="pill ${cls(dd(t,i.d))}">${left(dd(t,i.d))}</span></div>`).join('')||'<div class="mut">Nothing dated.</div>'}</div>
  <h2>Readiness</h2><div class="grid">${ss.filter(s=>s.ex&&s.ex.sitting).sort((a,b)=>a.ex.date.localeCompare(b.ex.date)).map(s=>`<div class="card scard" data-go="study" data-sub="${esc(s.code)}" style="cursor:pointer;--c:${colOf(s.code)}"><div class="row"><div class="ring" style="--p:${Math.round(s.ready*100)};--c:${colOf(s.code)}"><i>${Math.round(s.ready*100)}%</i></div><div class="sp"><b>${esc(s.short)}</b><div class="mut sm">${fmts(s.ex.date)} · ${s.units.length?s.units.length+' units':'add units'}</div></div><span class="pill ${cls(dd(t,s.ex.date))}">${left(dd(t,s.ex.date))}</span></div></div>`).join('')}</div>
@@ -272,7 +301,7 @@ const NCAT={notes:'Notes',annotated:'Annotated notes',deck:'Slide decks',pyq:'Pr
 const nSize=n=>n>1e6?(n/1e6).toFixed(1)+' MB':Math.max(1,Math.round(n/1e3))+' KB';
 const nName=c=>c==='general'?'General':(D.subjects.find(s=>s.code===c)||{short:c}).short;
 function nList(){let it=(D.notes||[]).filter(n=>NSUB==='all'||n.subject===NSUB);const q=NQ.trim().toLowerCase();if(q)it=it.filter(n=>(n.name+' '+(n.text||'')).toLowerCase().includes(q));
- return it.length?it.slice(0,200).map(n=>`<div class="ev" style="--c:${colOf(n.subject)}"><div class="sp" style="min-width:0"><a href="#" data-nopen="${esc(n.id)}" style="color:var(--ink);font-weight:600;word-break:break-word;text-decoration:none">${esc(n.name)}</a><div class="tiny mut">${esc(nName(n.subject))} · ${esc(NCAT[n.cat]||(n.kind==='text'?'Note':'File'))} · ${nSize(n.size||0)}</div></div><button class="b" data-ndel="${esc(n.id)}">Delete</button></div>`).join('')+(it.length>200?`<div class="mut sm" style="padding:8px">Showing 200 of ${it.length}. Use search.</div>`:''):'<div class="mut sm" style="padding:8px">No notes here yet.</div>'}
+ return it.length?it.slice(0,200).map(n=>`<div class="ev" style="--c:${colOf(n.subject)}"><span class="ftype">${n.kind==='text'?'NOTE':esc((extOf(n.name).slice(1)||'FILE').toUpperCase().slice(0,4))}</span><div class="sp" style="min-width:0"><a href="#" data-nopen="${esc(n.id)}" style="color:var(--ink);font-weight:600;word-break:break-word;text-decoration:none">${esc(n.name)}</a><div class="tiny mut">${esc(nName(n.subject))} · ${esc(NCAT[n.cat]||(n.kind==='text'?'Note':'File'))} · ${nSize(n.size||0)}</div></div><button class="b" data-ndel="${esc(n.id)}">Delete</button></div>`).join('')+(it.length>200?`<div class="mut sm" style="padding:8px">Showing 200 of ${it.length}. Use search.</div>`:''):'<div class="mut sm" style="padding:8px">No notes here yet.</div>'}
 function notesV(){const n=(D.notes||[]).length;
  return `<h2>Notes</h2><div class="card sm mut">${n} item${n===1?'':'s'} saved. Upload PDFs, images, txt, md or csv up to 20 MB, or write a note. Saved to your private page and synced across your devices.${SUPA||Cloud.assets?'':' <b>Uploads need edit access.</b>'}</div>
  <div class="fl"><button data-ns="all" class="${NSUB==='all'?'':'off'}" style="--c:var(--acc)"><i></i>All</button>${D.subjects.map(s=>`<button data-ns="${esc(s.code)}" class="${NSUB===s.code?'':'off'}" style="--c:${colOf(s.code)}"><i></i>${esc(s.short)}</button>`).join('')}<button data-ns="general" class="${NSUB==='general'?'':'off'}" style="--c:var(--mut)"><i></i>General</button></div>
