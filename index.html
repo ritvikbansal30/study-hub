@@ -181,6 +181,37 @@ header input#q{border:0;box-shadow:var(--glow)}
 .grp summary{display:flex;justify-content:space-between;padding:12px 0;font-weight:600;list-style:none;cursor:pointer}.grp summary::-webkit-details-marker{display:none}.grp+.grp{border-top:1px solid var(--line)}
 .frow{display:flex;gap:12px;align-items:center;padding:8px 0;color:var(--ink);text-decoration:none;font-size:14px}.frow:hover{color:var(--acc)}.frow .ftype{width:34px;height:40px;font-size:9px}
 .subf{display:flex;gap:8px;flex-wrap:wrap;margin:4px 0 6px}.subf button{border:0;background:var(--card);box-shadow:var(--glow);border-radius:12px;padding:9px 14px;font:500 13px var(--fb);color:var(--ink);cursor:pointer;display:flex;gap:8px;align-items:center}.subf button span{color:var(--mut)}.subf button.on{background:var(--acc);color:#fff}.subf button.on span{color:#fff;opacity:.8}
+
+/* ---- v7: phone layout ---- */
+input,select,textarea{font-size:16px}/* stops iOS zooming into fields */
+@media(max-width:640px){
+ body{padding-bottom:calc(84px + env(safe-area-inset-bottom,0px))}
+ header{gap:8px;padding:10px max(12px,env(safe-area-inset-left,0px)) 10px max(12px,env(safe-area-inset-right,0px));padding-top:calc(10px + env(safe-area-inset-top,0px))}
+ header h1{font-size:0}header h1:before{width:32px;height:32px;border-radius:10px}
+ header input#q{flex:1;padding:9px 14px}
+ #inst,#sync{display:none!important}
+ #theme,#conn{font-size:0!important;width:38px;height:38px;padding:0!important;border-radius:50%!important;display:grid;place-items:center}
+ #theme:before{content:"◐";font-size:17px}#conn:before{content:"⎋";font-size:17px}
+ main{padding:6px max(14px,env(safe-area-inset-left,0px)) 24px max(14px,env(safe-area-inset-right,0px))}
+ .ntitle{font-size:26px;margin:12px 0 10px}
+ .folders{display:flex;overflow-x:auto;gap:10px;scroll-snap-type:x mandatory;margin:0 -14px;padding:2px 14px 8px;scrollbar-width:none}.folders::-webkit-scrollbar{display:none}
+ .folder{flex:none;width:128px;padding:12px;scroll-snap-align:start}.folder svg{width:34px;height:28px;margin-bottom:8px}.folder b{font-size:13px}
+ .subf{flex-wrap:nowrap;overflow-x:auto;margin:0 -14px;padding:2px 14px 6px;scrollbar-width:none}.subf button{flex:none}
+ .masonry{columns:1}
+ .uprow{flex-direction:column;align-items:stretch}.uprow .tiny{display:none}.uprow select,.uprow .b{width:100%;text-align:center}
+ .card .row{flex-wrap:wrap}.card .row select,.card .row input{min-width:0;width:100%;flex:1 1 100%}.card .row .b.p{width:100%;padding:11px}
+ .seg2{width:100%;display:flex}.seg2 button{flex:1;padding:8px 4px;font-size:12px}
+ .urow .sp{min-width:0!important;flex:1 1 100%}
+ .shead .ntitle{font-size:24px}
+ .srow{padding:13px 6px}.srow b{font-size:15px}
+ .hero{padding:20px 18px;border-radius:20px}.hero .count{font-size:52px}.hero .stat{padding:7px 11px;margin-right:6px}
+ .list .li .d{width:52px}
+ .fab{bottom:calc(86px + env(safe-area-inset-bottom,0px));right:calc(16px + env(safe-area-inset-right,0px))}
+ nav{padding-bottom:calc(8px + env(safe-area-inset-bottom,0px))}nav button{padding:6px 14px;font-size:11px}
+ .cal2 .dc{min-height:52px}.ctl h2{font-size:20px}.ctl .seg{width:100%}.ctl .seg button{flex:1}
+ .over{padding:0;align-items:flex-end}.over .card{max-height:88vh;border-radius:20px 20px 0 0;padding-bottom:calc(16px + env(safe-area-inset-bottom,0px))}
+ .over iframe{height:70vh!important}
+}
 </style>
 </head>
 <body>
@@ -477,6 +508,7 @@ $('#q').oninput=e=>{const v=e.target.value.trim().toLowerCase();let o=$('#sr');i
  o.innerHTML=hits.slice(0,25).map((h,i)=>`<div class="row" data-i="${i}" style="padding:6px 0;cursor:pointer;border-bottom:1px solid var(--line)"><span class="pill">${esc(h[0])}</span><span class="sp sm">${esc(h[1])}</span></div>`).join('')||'<span class="mut">No match.</span>';
  o.onclick=ev=>{const r=ev.target.closest('[data-i]');if(r){hits[+r.dataset.i][2]();o.remove();$('#q').value=''}}};
 if(HOSTED&&!SUPA){$('#conn').hidden=true;(async()=>{try{const dk=await claude.use('desktop');if(dk&&dk.install&&(await dk.install.state())==='available'){const b=$('#inst');b.hidden=false;b.onclick=()=>dk.install.request().catch(()=>{})}}catch{}})()}
+if(matchMedia('(max-width:640px)').matches)$('#q').placeholder='Search';
 /* boot */
 S.load();
 loadData().then(()=>{render();S.sync();setInterval(()=>S.sync(),8000);if('serviceWorker' in navigator&&location.protocol.startsWith('http'))navigator.serviceWorker.register('./sw.js').catch(()=>{})}).catch(()=>{});
