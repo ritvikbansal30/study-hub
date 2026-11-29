@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Ritvik Study Hub</title>
 <link rel="manifest" href="./manifest.webmanifest">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Space+Grotesk:wght@500;600&display=swap"><meta name="theme-color" content="#0f1420">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Space+Grotesk:wght@500;600&display=swap"><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap"><meta name="theme-color" content="#0f1420">
 <meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><link rel="apple-touch-icon" href="./apple-touch-icon.png"><link rel="icon" href="./icon.svg">
 <style>
 :root{--bg:#f5f6f9;--card:#fff;--ink:#141824;--mut:#667085;--line:#e3e6ee;--acc:#3b5bdb;--accbg:#e8edff;--red:#d92d20;--redbg:#fee4e2;--amb:#b54708;--ambbg:#fef0c7;--grn:#067647;--grnbg:#d1fadf}
@@ -251,7 +251,42 @@ input,select,textarea{font-size:16px}/* stops iOS zooming into fields */
 .srow{gap:14px}.srow .dot{display:none}
 .chev{color:var(--mut);font-size:20px;margin-left:4px}
 .ncard{position:relative;padding-left:70px;min-height:76px}.ncard .itile{position:absolute;left:14px;top:14px;width:42px;height:42px;font-size:11px}
-.uprow .b,.uprow select{border-radius:12px!important;padding:11px 14px}:root[data-theme=dark] .uprow .b,:root[data-theme=dark] .uprow select{background:rgba(255,255,255,.07)!important;color:var(--ink)}</style>
+.uprow .b,.uprow select{border-radius:12px!important;padding:11px 14px}:root[data-theme=dark] .uprow .b,:root[data-theme=dark] .uprow select{background:rgba(255,255,255,.07)!important;color:var(--ink)}
+/* ---- v10: clean dashboard (after dpopstudio's education dashboard): white surfaces, indigo accent, sidebar on laptops, stat tiles ---- */
+:root,:root[data-theme=light]{--bg:#f4f6fb;--card:#ffffff;--ink:#0f172a;--mut:#64748b;--line:#e6eaf2;--acc:#4f46e5;--accbg:#eef0ff;--red:#dc2626;--redbg:#fdecec;--glow:none;--r:16px;--fd:"Plus Jakarta Sans",system-ui,sans-serif;--fb:"Plus Jakarta Sans",system-ui,sans-serif}
+:root[data-theme=dark]{--bg:#0d1017;--card:#151a24;--card2:#151a24;--ink:#eef1f7;--mut:#8b94a7;--line:#232a38;--acc:#818cf8;--accbg:#1e2340;--red:#f87171;--redbg:#3a1b1b;--glow:none}
+:root body,:root[data-theme=dark] body{background:var(--bg)}
+:root[data-theme=dark] header,:root[data-theme=dark] nav{background:var(--bg)}
+.card,.ecard,.folder,.ncard,.rcard,.empty,.uprow,.nsearch,.cnav,.subf button,header input#q,.wday,.tile{backdrop-filter:none!important;-webkit-backdrop-filter:none!important;border:1px solid var(--line)!important;box-shadow:none!important;background:var(--card)}
+.ecard{background:var(--card)!important;border-radius:16px}
+.itile{background:color-mix(in srgb,var(--c) 14%,var(--card));color:var(--c);box-shadow:none;border-radius:12px}
+.etype{color:var(--mut)}
+:root .bigcard,:root[data-theme=dark] .bigcard{background:linear-gradient(135deg,#4f46e5,#7c6cff)!important;color:#fff;border:0!important;border-radius:20px}
+.bigcard:before,.bigcard:after{display:none}.bigcard .etype,.bigcard .mut,.bigcard .count small{color:rgba(255,255,255,.8)!important}
+.bento{display:grid;gap:12px;grid-template-columns:1fr 1fr}.bento .bigcard{grid-column:1/-1}
+.tile{border-radius:16px;padding:16px}.tile b{display:block;font:700 26px var(--fd);margin-top:6px}.tile span{font-size:12.5px;color:var(--mut);font-weight:500}
+.tile.w{grid-column:1/-1}
+.wday{border-radius:14px}.wday.on,:root[data-theme=dark] .wday.on{background:var(--acc);color:#fff;border-color:var(--acc)!important}
+.cday.sel span,:root[data-theme=dark] .cday.sel span{background:var(--acc);color:#fff}
+.folder.on{border-color:var(--acc)!important}.subf button.on{background:var(--acc);border-color:var(--acc)!important}
+.ntitle{font-weight:800;letter-spacing:-.02em}.nsort{font-weight:600;font-size:12px;text-transform:uppercase;letter-spacing:.06em}
+.fab{background:var(--acc);box-shadow:0 10px 24px -10px var(--acc)}
+.seg2 button.on,button.p{background:var(--acc)}
+@media(max-width:899px){nav{background:var(--card)!important;border-top:1px solid var(--line)}nav button.on{background:transparent!important;color:var(--acc)!important}}
+@media(min-width:900px){
+ body{padding-left:232px}
+ #nav{position:fixed!important;left:0;top:0!important;bottom:0;width:232px!important;margin:0!important;display:flex;flex-direction:column;justify-content:flex-start!important;align-items:stretch;gap:4px;padding:22px 14px!important;border-radius:0!important;border:0!important;border-right:1px solid var(--line)!important;background:var(--card)!important}
+ #nav:before{content:"Study Hub";font:800 18px var(--fd);color:var(--ink);padding:4px 10px 22px 46px;background:url(icon-512.png) 8px 0/30px no-repeat}
+ #nav button{flex-direction:row!important;justify-content:flex-start;gap:12px;padding:11px 14px!important;border-radius:12px!important;font-size:14.5px;font-weight:600;width:100%;color:var(--mut)}
+ #nav button b{display:inline!important;font-size:16px}
+ #nav button.on{background:var(--accbg)!important;color:var(--acc)!important}
+ header{padding:16px 32px!important;background:var(--bg)!important}header h1{display:none}header input#q{margin:0;max-width:420px}
+ main{max-width:1160px;margin:0;padding:4px 32px 48px}
+ .bento{grid-template-columns:2fr 1fr 1fr 1fr}.bento .bigcard{grid-column:auto;grid-row:span 1}.tile.w{grid-column:auto}
+ .cols{display:grid;grid-template-columns:3fr 2fr;gap:28px;align-items:start}
+ .wstrip{max-width:520px}
+}
+</style>
 </head>
 <body>
 <header><h1>Study Hub</h1><input id="q" type="search" placeholder="Search subjects and notes"><span id="sync" class="pill" title="Sync with phone/computer">…</span><button class="b" id="inst" hidden>Install app</button><button class="b" id="conn">Phone</button><button class="b" id="theme" title="Theme">◐</button></header>
@@ -354,11 +389,11 @@ const evCard=(e,t)=>{const n=dd(t,e.d);return `<div class="ecard" style="${tint(
 function today(){const t=TODAY(),up=events().filter(e=>e.d>=t),nx=up.find(e=>e.ty==='exam');const hr=new Date().getHours(),gr=hr<12?'Good morning':hr<17?'Good afternoon':'Good evening';const clash=clashDays().filter(c=>c.d>=t);
  const ss=subj().filter(s=>s.ex&&s.ex.sitting&&s.ex.date>=t).sort((a,b)=>a.ex.date.localeCompare(b.ex.date)).slice(0,6);
  return `<div class="hi"><div class="mut sm">${fmt(t)}</div><div class="ntitle" style="margin:2px 0 14px">${gr}, Ritvik</div></div>
- ${nx?`<div class="bigcard" style="${tint(nx.c)}" data-go="study" data-sub="${esc(nx.sub)}"><div class="etype">Next exam · ${esc(nx.sub)}</div><div class="count">${dd(t,nx.d)}<small> day${dd(t,nx.d)===1?'':'s'}</small></div><b style="font-size:17px">${esc(nx.t)}</b><div class="tiny mut" style="margin-top:4px">${fmt(nx.d)}</div></div>`:''}
+ <div class="bento">${nx?`<div class="bigcard" style="${tint(nx.c)}" data-go="study" data-sub="${esc(nx.sub)}"><div class="etype">Next exam · ${esc(nx.sub)}</div><div class="count">${dd(t,nx.d)}<small> day${dd(t,nx.d)===1?'':'s'}</small></div><b style="font-size:17px">${esc(nx.t)}</b><div class="tiny mut" style="margin-top:4px">${fmt(nx.d)}</div></div>`:''}
+ ${(()=>{const all=subj().filter(s=>s.units.length),avg=all.length?Math.round(all.reduce((a,s)=>a+s.ready,0)/all.length*100):0,nn=HOSTED?(D.notes||[]).length:subj().reduce((a,s)=>a+s.resources.length,0);return `<div class="tile"><span>Exams left</span><b>${up.filter(e=>e.ty==='exam').length}</b></div><div class="tile"><span>Notes saved</span><b>${nn}</b></div><div class="tile w"><span>Overall readiness</span><b>${avg}%</b><div class="bar" style="margin-top:10px"><i style="width:${avg}%"></i></div></div>`})()}</div>
  ${(()=>{const m=pd(t);m.setDate(m.getDate()-((m.getDay()+6)%7));let w='';for(let i=0;i<7;i++){const d=iso(m),e=evOn(d)[0];w+=`<button class="wday ${d===t?'on':''}" data-wd="${d}" style="--c:${e?e.c:'transparent'}"><span>${m.toLocaleDateString('en-GB',{weekday:'narrow'})}</span><b>${m.getDate()}</b><i></i></button>`;m.setDate(m.getDate()+1)}return `<div class="wstrip">${w}</div>`})()}
  ${clash.length?`<div class="warn">Two exams on ${clash.map(c=>fmts(c.d)).join(', ')} · check shifts</div>`:''}
- <div class="nsort" style="margin-top:22px">Up next</div>${up.slice(nx?1:0,6).map(e=>evCard(e,t)).join('')||'<div class="mut sm">Nothing coming up.</div>'}
- ${ss.length?`<div class="nsort" style="margin-top:22px">Readiness</div><div class="rgrid">${ss.map(s=>`<div class="rcard" data-go="study" data-sub="${esc(s.code)}"><div class="ring" style="--p:${Math.round(s.ready*100)};--c:${colOf(s.code)}"><i>${Math.round(s.ready*100)}%</i></div><b>${esc(s.short)}</b></div>`).join('')}</div>`:''}`}
+ <div class="cols"><div><div class="nsort" style="margin-top:22px">Up next</div>${up.slice(nx?1:0,6).map(e=>evCard(e,t)).join('')||'<div class="mut sm">Nothing coming up.</div>'}</div><div>${ss.length?`<div class="nsort" style="margin-top:22px">Readiness</div><div class="rgrid">${ss.map(s=>`<div class="rcard" data-go="study" data-sub="${esc(s.code)}"><div class="ring" style="--p:${Math.round(s.ready*100)};--c:${colOf(s.code)}"><i>${Math.round(s.ready*100)}%</i></div><b>${esc(s.short)}</b></div>`).join('')}</div>`:''}</div></div>`}
 const CAL={ref:TODAY(),sel:TODAY()};
 function examsV(){const t=TODAY(),ref=pd(CAL.ref),y=ref.getFullYear(),mo=ref.getMonth();const first=new Date(y,mo,1),off=(first.getDay()+6)%7,n=new Date(y,mo+1,0).getDate();
  const ev=events(),dots=d=>ev.filter(e=>e.d<=d&&(e.e||e.d)>=d).slice(0,3).map(e=>`<i style="background:${e.c}"></i>`).join('');
@@ -507,9 +542,9 @@ function bind(){const m=$('#main');const dr=$('#ndrop');if(dr){['dragover','drag
   else if(d.doc){S.set('doc:'+d.doc,t.checked)}};
  m.oninput=e=>{if(e.target.id==='nq'){NQ=e.target.value;const l=$('#nlist');if(l)l.innerHTML=nList();return}if(e.target.dataset.conf){const b=e.target.parentElement.querySelector('b');if(b)b.textContent=e.target.value+'/5'}}}
 /* chrome */
-const setTheme=n=>{document.documentElement.dataset.theme=n;$('#theme').textContent=n==='dark'?'☀︎ Light':'☾ Dark';try{localStorage.setItem('hubtheme',n)}catch{}};
+const setTheme=n=>{document.documentElement.dataset.theme=n;$('#theme').textContent=n==='dark'?'☀︎ Light':'☾ Dark';try{localStorage.setItem('hubtheme2',n)}catch{}};
 $('#theme').onclick=()=>setTheme(document.documentElement.dataset.theme==='dark'?'light':'dark');
-setTheme((()=>{try{return localStorage.getItem('hubtheme')}catch{}})()==='light'?'light':'dark');
+setTheme((()=>{try{return localStorage.getItem('hubtheme2')}catch{}})()==='dark'?'dark':'light');
 $('#conn').onclick=async()=>{let i={};try{i=await (await fetch('/api/info')).json()}catch{}
  const o=document.createElement('div');o.className='over';o.innerHTML=`<div class="card"><h3>Use it on your phone</h3>${i.lan?`<ol class="sm"><li>Run <code>python3 scripts/serve.py</code> on this computer and keep it open.</li><li>Phone on the same Wi-Fi: open <b>${esc(i.lan)}</b></li><li>Share → Add to Home Screen (iPhone) or menu → Install app (Android).</li></ol><div class="sm mut">Alternative name: ${esc(i.mdns)}</div><p class="sm">Ticks, study logs, grades and attendance sync both ways within a few seconds. The page also keeps an offline copy.</p><h3>Live calendar on your phone</h3><p class="sm">Subscribe once and exams, deadlines, assignments and your own events stay up to date, with alarms 3 and 1 days before.</p><ul class="sm"><li><b>iPhone:</b> Settings → Calendar → Accounts → Add Account → Other → Add Subscribed Calendar, paste <code style="word-break:break-all">${esc(i.feed)}</code></li><li><b>Google Calendar:</b> Add calendar → From URL (needs a link reachable from the internet, so use the file below instead).</li></ul><p class="sm"><a href="${esc(i.ics)}">Or download a one-time .ics file</a>.</p>`:`<p class="sm">This page is not served by <code>serve.py</code> right now, so phone sync is off. Start it with <code>python3 scripts/serve.py</code>.</p>`}<p class="tiny mut">The key in the link protects the page on your network. Do not share it. Use home or trusted Wi-Fi only.</p><button class="b p" id="cl">Close</button></div>`;
  document.body.append(o);o.onclick=e=>{if(e.target===o||e.target.id==='cl')o.remove()}};
