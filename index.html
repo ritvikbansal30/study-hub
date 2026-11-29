@@ -212,10 +212,28 @@ input,select,textarea{font-size:16px}/* stops iOS zooming into fields */
  .over{padding:0;align-items:flex-end}.over .card{max-height:88vh;border-radius:20px 20px 0 0;padding-bottom:calc(16px + env(safe-area-inset-bottom,0px))}
  .over iframe{height:70vh!important}
 }
-.subf,#nlist{scroll-margin-top:72px}</style>
+.subf,#nlist{scroll-margin-top:72px}
+/* ---- v8: calm pastel layout (inspired by study-planner shots): white cards tinted by subject, simple calendar ---- */
+.hi{margin-top:10px}
+.bigcard{border-radius:24px;padding:22px;cursor:pointer}.bigcard .count{font:700 60px/1 var(--fd);letter-spacing:-.03em;margin:8px 0 6px}.bigcard .count small{font-size:18px;color:var(--mut);font-weight:500}
+.etype{font-size:11px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:var(--c)}
+.ecard{display:flex;align-items:center;gap:12px;border-radius:18px;padding:14px 16px;margin-bottom:10px;cursor:pointer;border-left:4px solid var(--c)}
+.ecard b{font-size:15px;display:block;margin-top:2px}.edate{text-align:right;min-width:48px}.edate b{font:700 20px var(--fd)}.edate span{display:block;font-size:11px;color:var(--mut)}
+.edel{border:0;background:none;color:var(--mut);font-size:18px;cursor:pointer}
+.warn{margin-top:12px;padding:10px 14px;border-radius:14px;background:var(--redbg);color:var(--red);font-size:13px;font-weight:500}
+.rgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(110px,1fr));gap:10px}.rcard{background:var(--card);border-radius:18px;padding:14px;display:grid;justify-items:center;gap:8px;cursor:pointer;box-shadow:var(--glow);text-align:center;font-size:13px}
+.cnav{border:0;background:var(--card);box-shadow:var(--glow);border-radius:99px;padding:7px 14px;font:600 14px var(--fb);color:var(--ink);cursor:pointer}
+.mcal{margin-top:14px;padding:14px}.cwk,.cgrid{display:grid;grid-template-columns:repeat(7,1fr);text-align:center}.cwk span{font-size:11px;color:var(--mut);font-weight:600;padding-bottom:6px}
+.cday{border:0;background:none;padding:6px 0 4px;cursor:pointer;display:grid;justify-items:center;gap:3px;color:var(--ink);font:500 15px var(--fb)}
+.cday span{width:36px;height:36px;display:grid;place-items:center;border-radius:50%}
+.cday.tod span{color:var(--acc);font-weight:700}.cday.sel span{background:var(--acc);color:#fff}
+.cday em{display:flex;gap:2px;height:5px}.cday em i{width:5px;height:5px;border-radius:50%}
+.empty{padding:14px;border-radius:16px;background:var(--card);color:var(--mut);font-size:14px;text-align:center}
+@media(max-width:640px){.cday span{width:34px;height:34px}.bigcard .count{font-size:54px}}
+</style>
 </head>
 <body>
-<header><h1>Study Hub</h1><input id="q" type="search" placeholder="Search subjects, files, internships, tasks…"><span id="sync" class="pill" title="Sync with phone/computer">…</span><button class="b" id="inst" hidden>Install app</button><button class="b" id="conn">Phone</button><button class="b" id="theme" title="Theme">◐</button></header>
+<header><h1>Study Hub</h1><input id="q" type="search" placeholder="Search subjects and notes"><span id="sync" class="pill" title="Sync with phone/computer">…</span><button class="b" id="inst" hidden>Install app</button><button class="b" id="conn">Phone</button><button class="b" id="theme" title="Theme">◐</button></header>
 <nav id="nav"></nav>
 <main id="main"></main>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
@@ -301,71 +319,40 @@ let KEEP=false;const rk=()=>{KEEP=true;render()};
 function go(v,s){cur=v;sub=s||null;try{localStorage.setItem('hubtab',v)}catch{}render()}
 $('#nav').onclick=e=>{const b=e.target.closest('button');if(b)go(b.dataset.v)};
 
-function allItems(){const t=TODAY();const o=[];
- for(const e of sitting())o.push({d:e.date,t:e.code+' · '+e.title,k:'Exam',x:e.time});
- for(const x of D.deadlines.deadlines||[]){if(x.kind==='exam')continue;const st=S.get('ds:'+x.id,x.status);if(['done','submitted','skipped'].includes(st))continue;o.push({d:x.date,t:x.title.replace(/^Deadline: /,''),k:x.kind||'Deadline',x:x.notes})}
- return o.filter(i=>i.d>=addd(t,-1)).sort((a,b)=>a.d.localeCompare(b.d))}
-
-function today(){const t=TODAY(),it=allItems(),ss=subj();const ex=sitting().filter(e=>e.date>=t);const nx=ex[0];
- const hi=(D.tasks.tasks||[]).filter(x=>S.get('ts:'+x.id,x.status)!=='done'&&x.priority==='high');
-  const logs=S.keys('log:').map(k=>S.get(k)),mins=logs.filter(l=>l.d===t).reduce((a,l)=>a+l.min,0);
- const clash=clashDays();
- const hr=new Date().getHours(),gr=hr<12?'Good morning':hr<17?'Good afternoon':'Good evening';
- return `<div class="hero"><h2>${gr}, Ritvik · ${fmt(t)}</h2>${nx?`<div class="count">${dd(t,nx.date)}<small> days</small></div><div class="what">to ${esc(nx.code)} ${esc(nx.title)} <span class="mut sm">· ${fmts(nx.date)}</span></div>`:'<div class="count">Done</div>'}<div class="row"><div class="stat"><b>${mins} min</b><span> today</span></div><div class="stat"><b>${streak()}</b><span> day streak</span></div><div class="stat"><b>${sitting().filter(e=>e.date>=t).length}</b><span> exams left</span></div></div></div>
- ${clash.length?`<div class="card sm" style="border-color:var(--red)"><b>Same day:</b> ${clash.map(c=>fmts(c.d)+' ('+c.l.join(' + ')+')').join('; ')}. Shifts not confirmed.</div>`:''}
- <h2>Coming up</h2><div class="card list">${it.slice(0,8).map(i=>`<div class="li"><span class="d">${fmts(i.d)}</span><span class="sp">${esc(i.t)}</span><span class="pill ${cls(dd(t,i.d))}">${left(dd(t,i.d))}</span></div>`).join('')||'<div class="mut">Nothing dated.</div>'}</div>
- <h2>Readiness</h2><div class="grid">${ss.filter(s=>s.ex&&s.ex.sitting).sort((a,b)=>a.ex.date.localeCompare(b.ex.date)).map(s=>`<div class="card scard" data-go="study" data-sub="${esc(s.code)}" style="cursor:pointer;--c:${colOf(s.code)}"><div class="row"><div class="ring" style="--p:${Math.round(s.ready*100)};--c:${colOf(s.code)}"><i>${Math.round(s.ready*100)}%</i></div><div class="sp"><b>${esc(s.short)}</b><div class="mut sm">${fmts(s.ex.date)} · ${s.units.length?s.units.length+' units':'add units'}</div></div><span class="pill ${cls(dd(t,s.ex.date))}">${left(dd(t,s.ex.date))}</span></div></div>`).join('')}</div>
- ${hi.length?`<h2>High priority</h2><div class="card">${hi.map(x=>`<div style="padding:4px 0"><b>${esc(x.title)}</b><div class="mut sm">${esc(x.note)}</div></div>`).join('')}</div>`:''}`}
-
 function clashDays(){const m={};sitting().forEach(e=>(m[e.date]=m[e.date]||[]).push(e.code));return Object.entries(m).filter(([,v])=>v.length>1).map(([d,l])=>({d,l}))}
-const CAL={view:(()=>{try{return localStorage.getItem('calview')}catch{}})()||'month',ref:TODAY(),sel:TODAY(),f:{exam:1,deadline:1,assign:1,custom:1,study:1}};
-const FT={exam:['Exams','#d9473f'],deadline:['Deadlines','#e8a317'],assign:['Assignments','#2fa36b'],custom:['My events','#9b5de5'],study:['Studied','#067647']};
-function events(){const o=[],ids=new Set((D.exams.exams||[]).map(e=>e.id));
- exams().forEach(e=>{if(e.sitting&&e.st!=='done')o.push({id:e.id,d:e.date,t:e.code+' '+e.title,sh:e.code,ty:'exam',time:e.time,note:e.source,c:colOf(e.code)})});
- (D.deadlines.deadlines||[]).forEach(x=>{if(ids.has(x.id))return;const st=S.get('ds:'+x.id,x.status);if(['done','submitted','skipped'].includes(st))return;
-  o.push({id:x.id,d:x.date,e:x.end_date,t:x.title.replace(/^Deadline: /,''),ty:x.kind==='exam'?'exam':'deadline',note:x.notes,c:x.kind==='exam'?'#d9473f':'#e8a317'})});
- subj().forEach(s=>S.get('as:'+s.code,[]).forEach(a=>{if(a.due)o.push({d:a.due,t:s.short+' assignment: '+a.title,ty:'assign',done:a.done,c:'#2fa36b'})}));
- S.keys('ev:').forEach(k=>{const v=S.get(k);if(v&&v.d)o.push({id:k,d:v.d,e:v.e,t:v.t,time:v.time,note:v.note,ty:'custom',custom:true,c:'#9b5de5'})});
- return o}
-function byDay(){const m={};const add=(d,e)=>(m[d]=m[d]||[]).push(e);
- events().forEach(e=>{if(!CAL.f[e.ty])return;let d=e.d,n=0;const end=e.e||e.d;while(d<=end&&n++<45){add(d,e);d=addd(d,1)}});
- if(CAL.f.study){const s={};S.keys('log:').forEach(k=>{const l=S.get(k);s[l.d]=(s[l.d]||0)+l.min});Object.entries(s).forEach(([d,v])=>add(d,{ty:'study',t:v+' min studied',c:'#067647'}))}
- const ord={exam:0,deadline:1,assign:2,custom:3,plan:4,study:5};Object.values(m).forEach(a=>a.sort((x,y)=>ord[x.ty]-ord[y.ty]));return m}
-const chip=(e,d)=>e.e&&d&&d!==e.d&&d!==monday(d)?`<span class="chip cont" style="--c:${e.c}" title="${esc(e.t)}">&nbsp;</span>`:`<span class="chip ${e.ty==='plan'?'plan':''} ${e.ty==='study'?'study':''} ${e.done?'done':''}" style="--c:${e.c}" title="${esc(e.t)}">${esc(e.t)}${e.e&&d&&d!==e.d?' (cont.)':''}</span>`;
-function dayCell(d,m,mon,full){const ev=m[d]||[],lim=full?99:3,t=TODAY();
- return `<div class="dc ${d===t?'tod':''} ${d===CAL.sel?'sel':''} ${mon!==null&&pd(d).getMonth()!==mon?'out':''}" data-cd="${d}">${full?`<div class="tiny mut">${pd(d).toLocaleDateString('en-GB',{weekday:'short'})}</div>`:''}<span class="dn">${pd(d).getDate()}</span>${ev.slice(0,lim).map(e=>chip(e,d)).join('')}${ev.length>lim?`<div class="more">+${ev.length-lim} more</div>`:''}</div>`}
-function monday(d){const x=pd(d);x.setDate(x.getDate()-((x.getDay()+6)%7));return iso(x)}
-function dayPanel(m){const d=CAL.sel,t=TODAY(),ev=(m[d]||[]).filter(e=>e.ty!=='study'),mins=S.keys('log:').map(k=>S.get(k)).filter(l=>l.d===d).reduce((a,l)=>a+l.min,0);
- const exd=sitting().filter(e=>e.date===d);const prev=sitting().filter(e=>e.date<d).pop(),next=sitting().find(e=>e.date>d);
- return `<div class="card" style="position:sticky;top:64px"><div class="row"><h3 class="sp" style="margin:0">${fmt(d)}</h3><span class="pill ${cls(dd(t,d))}">${left(dd(t,d))}</span></div>
- ${ev.map(e=>`<div class="ev" style="--c:${e.c}"><div class="sp"><b class="sm">${esc(e.t)}</b><div class="tiny mut">${esc(FT[e.ty][0])}${e.time?' · '+esc(e.time):''}${e.e&&e.e!==e.d?' · until '+fmts(e.e):''}</div>${e.note?`<div class="tiny mut">${esc(e.note)}</div>`:''}</div>${e.custom?`<button class="b" data-evdel="${esc(e.id)}">×</button>`:''}</div>`).join('')||'<div class="mut sm" style="padding:8px 0">Nothing on this day.</div>'}
- ${mins?`<div class="sm" style="margin-top:8px"><span class="pill g">Studied ${mins} min</span></div>`:''}
- ${!exd.length&&prev&&next?`<div class="tiny mut" style="margin-top:8px">Between exams: ${prev.code} (${fmts(prev.date)}) and ${next.code} (${fmts(next.date)}), ${dd(prev.date,next.date)-1} free day(s).</div>`:''}
- <details style="margin-top:10px"><summary>Add an event</summary><div style="display:grid;gap:6px;margin-top:6px"><input id="evt" placeholder="Title"><div class="row"><input id="evd" type="date" value="${d}" class="sp"><input id="eve" type="date" class="sp" title="End date (optional)"></div><div class="row"><input id="evh" type="time" class="sp"><button class="b p" data-evadd>Add</button></div><input id="evn" placeholder="Note (optional)"><div class="tiny mut">Goes to your phone calendar through the subscribe link (Phone button).</div></div></details></div>`}
-function examsV(){const t=TODAY(),m=byDay(),v=CAL.view,ref=pd(CAL.ref);let title,body;
- if(v==='month'){const first=new Date(ref.getFullYear(),ref.getMonth(),1),st=monday(iso(first));title=ref.toLocaleDateString('en-GB',{month:'long',year:'numeric'});
-  body=`<div class="cal2">${['Mon','Tue','Wed','Thu','Fri','Sat','Sun'].map(x=>`<div class="dh">${x}</div>`).join('')}${[...Array(42)].map((_,i)=>dayCell(addd(st,i),m,ref.getMonth(),false)).join('')}</div>`}
- else if(v==='week'){const st=monday(CAL.ref);title=fmts(st)+' – '+fmts(addd(st,6))+' '+pd(st).getFullYear();body=`<div class="wk">${[...Array(7)].map((_,i)=>dayCell(addd(st,i),m,null,true)).join('')}</div>`}
- else{title='Next 90 days';let h='';for(let i=0;i<90;i++){const d=addd(t,i),ev=(m[d]||[]).filter(e=>e.ty!=='plan'&&e.ty!=='study');if(!ev.length)continue;
-   h+=`<div class="day" data-cd="${d}" style="cursor:pointer"><div class="dl"><b>${pd(d).getDate()}</b><span class="tiny mut">${pd(d).toLocaleDateString('en-GB',{month:'short',weekday:'short'})}</span><div><span class="pill ${cls(i)}">${left(i)}</span></div></div><div class="sp">${ev.map(e=>`<div class="ev" style="--c:${e.c}"><div><b class="sm">${esc(e.t)}</b><div class="tiny mut">${esc(FT[e.ty][0])}${e.time?' · '+esc(e.time):''}</div></div></div>`).join('')}</div></div>`}
-  body=`<div class="card ag" style="padding:4px 14px">${h||'<div class="mut" style="padding:12px">Nothing dated.</div>'}</div>`}
- const all=exams().sort((a,b)=>a.date.localeCompare(b.date)),sit=sitting(),days=[...new Set(sit.map(e=>e.date))];
- const gaps=days.slice(1).map((d,i)=>({a:days[i],b:d,n:dd(days[i],d)-1}));
- const tl=days.length?(()=>{const a=addd(days[0],-2),n=dd(a,days[days.length-1])+1;return `<div class="tl">${[...Array(n)].map((_,i)=>{const d=addd(a,i),c=(sit.filter(e=>e.date===d).length);return `<div class="${c>1?'cl2':c?'x':''} ${d===t?'t':''}" title="${d}">${pd(d).getDate()}</div>`}).join('')}</div>`})():'';
- return `<div class="ctl"><h2>${title}</h2>${v!=='agenda'?`<button class="b" data-cn="-1">‹</button><button class="b" data-cn="0">Today</button><button class="b" data-cn="1">›</button>`:''}<span class="sp"></span><div class="seg">${['month','week','agenda'].map(x=>`<button data-cv="${x}" class="${v===x?'on':''}">${x[0].toUpperCase()+x.slice(1)}</button>`).join('')}</div></div>
- <div class="fl">${Object.entries(FT).map(([k,[l,c]])=>`<button data-cf="${k}" class="${CAL.f[k]?'':'off'}" style="--c:${c}"><i></i>${l}</button>`).join('')}</div>
- <div class="split ${v==='agenda'?'':'on'}"><div>${body}</div>${v==='agenda'?'':dayPanel(m)}</div>
- <h2 style="margin-top:22px">Exam season</h2><div class="card"><div class="tl-wrap">${tl}</div><div class="row" style="margin-top:8px">${gaps.map(g=>`<span class="pill ${g.n===0?'r':g.n===1?'a':'g'}">${fmts(g.a)} → ${fmts(g.b)}: ${g.n} free</span>`).join('')}</div>${clashDays().length?`<div class="sm" style="margin-top:8px"><span class="pill r">Clash</span> ${clashDays().map(c=>fmts(c.d)+' '+c.l.join(' + ')).join('; ')}. Shifts not confirmed.</div>`:''}<div class="mut sm" style="margin-top:8px">Untick “sitting” below to see how gaps change. The decision is yours.</div></div>
- <h2>All papers</h2><div class="card tw"><table><tr><th>Date</th><th>Paper</th><th>Board</th><th>Time</th><th>Sitting</th><th>Done</th></tr>${all.map(e=>`<tr><td>${fmts(e.date)}<div class="tiny mut">${left(dd(t,e.date))}</div></td><td>${esc(e.code)}<br>${esc(e.title)}</td><td class="sm">${esc(e.board)}<div class="tiny mut">${esc(e.source)}</div></td><td class="sm">${esc(e.time)}</td><td><input type="checkbox" data-sit="${esc(e.id)}" ${e.sitting?'checked':''}></td><td><input type="checkbox" data-done="${esc(e.id)}" ${e.st==='done'?'checked':''}></td></tr>`).join('')}</table></div><div class="card sm mut">${esc(D.exams.note||'')}</div>`}
-function calClick(e){const t=e.target.closest('[data-cv],[data-cn],[data-cd],[data-cf],[data-evadd],[data-evdel]');if(!t)return false;const d=t.dataset;
- if(d.cv){CAL.view=d.cv;try{localStorage.setItem('calview',d.cv)}catch{}rk()}
- else if(d.cn!==undefined){const n=+d.cn;if(n===0){CAL.ref=TODAY();CAL.sel=TODAY()}else if(CAL.view==='week')CAL.ref=addd(CAL.ref,7*n);else{const x=pd(CAL.ref);x.setDate(1);x.setMonth(x.getMonth()+n);CAL.ref=iso(x)}rk()}
- else if(d.cd){CAL.sel=d.cd;if(CAL.view==='agenda'){CAL.view='month';CAL.ref=d.cd}rk()}
- else if(d.cf){CAL.f[d.cf]=CAL.f[d.cf]?0:1;rk()}
- else if(d.evadd!==undefined){const tt=$('#evt').value.trim(),dd2=$('#evd').value;if(tt&&dd2){S.set('ev:'+Date.now(),{t:tt,d:dd2,e:$('#eve').value||null,time:$('#evh').value||null,note:$('#evn').value.trim()});toast('Event added');rk()}}
- else if(d.evdel){S.del(d.evdel);rk()}
+const tint=c=>`background:color-mix(in srgb,${c} 13%,var(--card));--c:${c}`;
+const subOf=code=>(D.subjects||[]).find(s=>s.code===code);
+/* events = exams you are sitting + your own events (internships and applications removed) */
+function events(){const o=[];
+ sitting().forEach(e=>{const s=subOf(e.code);o.push({id:e.id,d:e.date,t:s?s.short:e.title,sub:e.code,ty:'exam',time:e.time,c:colOf(e.code)})});
+ S.keys('ev:').forEach(k=>{const v=S.get(k);if(v&&v.d)o.push({id:k,d:v.d,e:v.e,t:v.t,time:v.time,note:v.note,ty:'event',c:'#8a879a'})});
+ return o.sort((a,b)=>a.d.localeCompare(b.d))}
+const evOn=d=>events().filter(e=>e.d<=d&&(e.e||e.d)>=d);
+const evCard=(e,t)=>{const n=dd(t,e.d);return `<div class="ecard" style="${tint(e.c)}" ${e.sub?`data-go="study" data-sub="${esc(e.sub)}"`:''}><div class="sp" style="min-width:0"><div class="etype">${e.ty==='exam'?'Exam · '+esc(e.sub):'Event'}</div><b>${esc(e.t)}</b>${e.time&&!/not confirmed/.test(e.time)?`<div class="tiny mut">${esc(e.time)}</div>`:''}</div><div class="edate"><b>${n===0?'Today':n===1?'Tmrw':n<0?'':n}</b><span>${n>1?'days':''}${n<0?fmts(e.d):''}</span></div>${e.ty==='event'?`<button class="edel" data-evdel="${esc(e.id)}">×</button>`:''}</div>`};
+function today(){const t=TODAY(),up=events().filter(e=>e.d>=t),nx=up.find(e=>e.ty==='exam');const hr=new Date().getHours(),gr=hr<12?'Good morning':hr<17?'Good afternoon':'Good evening';const clash=clashDays().filter(c=>c.d>=t);
+ const ss=subj().filter(s=>s.ex&&s.ex.sitting&&s.ex.date>=t).sort((a,b)=>a.ex.date.localeCompare(b.ex.date)).slice(0,6);
+ return `<div class="hi"><div class="mut sm">${fmt(t)}</div><div class="ntitle" style="margin:2px 0 14px">${gr}, Ritvik</div></div>
+ ${nx?`<div class="bigcard" style="${tint(nx.c)}" data-go="study" data-sub="${esc(nx.sub)}"><div class="etype">Next exam · ${esc(nx.sub)}</div><div class="count">${dd(t,nx.d)}<small> day${dd(t,nx.d)===1?'':'s'}</small></div><b style="font-size:17px">${esc(nx.t)}</b><div class="tiny mut" style="margin-top:4px">${fmt(nx.d)}</div></div>`:''}
+ ${clash.length?`<div class="warn">Two exams on ${clash.map(c=>fmts(c.d)).join(', ')} · check shifts</div>`:''}
+ <div class="nsort" style="margin-top:22px">Up next</div>${up.slice(nx?1:0,6).map(e=>evCard(e,t)).join('')||'<div class="mut sm">Nothing coming up.</div>'}
+ ${ss.length?`<div class="nsort" style="margin-top:22px">Readiness</div><div class="rgrid">${ss.map(s=>`<div class="rcard" data-go="study" data-sub="${esc(s.code)}"><div class="ring" style="--p:${Math.round(s.ready*100)};--c:${colOf(s.code)}"><i>${Math.round(s.ready*100)}%</i></div><b>${esc(s.short)}</b></div>`).join('')}</div>`:''}`}
+const CAL={ref:TODAY(),sel:TODAY()};
+function examsV(){const t=TODAY(),ref=pd(CAL.ref),y=ref.getFullYear(),mo=ref.getMonth();const first=new Date(y,mo,1),off=(first.getDay()+6)%7,n=new Date(y,mo+1,0).getDate();
+ const ev=events(),dots=d=>ev.filter(e=>e.d<=d&&(e.e||e.d)>=d).slice(0,3).map(e=>`<i style="background:${e.c}"></i>`).join('');
+ let g='';for(let i=0;i<off;i++)g+='<span></span>';for(let i=1;i<=n;i++){const d=iso(new Date(y,mo,i));g+=`<button class="cday ${d===t?'tod':''} ${d===CAL.sel?'sel':''}" data-cd="${d}"><span>${i}</span><em>${dots(d)}</em></button>`}
+ const sel=evOn(CAL.sel),up=ev.filter(e=>e.d>t&&e.d!==CAL.sel).slice(0,8);
+ return `<div class="row" style="margin-top:12px"><div class="ntitle sp" style="margin:0">${ref.toLocaleDateString('en-GB',{month:'long'})} <span class="mut" style="font-weight:500">${y}</span></div><button class="cnav" data-cn="-1">‹</button><button class="cnav" data-cn="0">Today</button><button class="cnav" data-cn="1">›</button></div>
+ <div class="card mcal"><div class="cwk">${['M','T','W','T','F','S','S'].map(x=>`<span>${x}</span>`).join('')}</div><div class="cgrid">${g}</div></div>
+ <div class="row" style="margin-top:20px"><div class="nsort sp" style="margin:0">${CAL.sel===t?'Today':fmt(CAL.sel)}</div><button class="cnav" id="evnew">+ Event</button></div>
+ ${sel.map(e=>evCard(e,t)).join('')||'<div class="empty">Nothing on this day.</div>'}
+ <div class="nsort" style="margin-top:22px">Coming up</div>${up.map(e=>evCard(e,t)).join('')||'<div class="empty">Nothing else scheduled.</div>'}
+ <details class="mut sm" style="margin-top:22px"><summary style="cursor:pointer">Exams I'm sitting</summary><div class="card" style="margin-top:8px">${exams().sort((a,b)=>a.date.localeCompare(b.date)).map(e=>`<label class="row" style="padding:6px 0"><input type="checkbox" data-sit="${esc(e.id)}" ${e.sitting?'checked':''}><span class="sp">${esc((subOf(e.code)||{short:e.title}).short)}</span><span class="tiny">${fmts(e.date)}</span></label>`).join('')}</div></details>`}
+function calClick(e){const t=e.target.closest('[data-cn],[data-cd],[data-evdel],#evnew');if(!t)return false;const d=t.dataset;
+ if(d.cn!==undefined){const n=+d.cn;if(n===0){CAL.ref=CAL.sel=TODAY()}else{const x=pd(CAL.ref);x.setDate(1);x.setMonth(x.getMonth()+n);CAL.ref=iso(x)}rk()}
+ else if(d.cd){CAL.sel=d.cd;rk()}
+ else if(d.evdel){e.stopPropagation();S.del(d.evdel);rk()}
+ else if(t.id==='evnew'){const o=nModal(`<h3 style="margin:0 0 10px">New event</h3><div style="display:grid;gap:10px"><input id="evt" placeholder="Title"><input id="evd" type="date" value="${CAL.sel}"><input id="evh" type="time"><div class="row"><button class="b p sp" id="evs">Add</button><button class="b" data-x>Cancel</button></div></div>`);o.querySelector('#evs').onclick=()=>{const tt=o.querySelector('#evt').value.trim();if(!tt)return;S.set('ev:'+Date.now(),{t:tt,d:o.querySelector('#evd').value,time:o.querySelector('#evh').value||null});o.remove();rk()}}
  return true}
-document.addEventListener('keydown',e=>{if(cur!=='exams'||['INPUT','TEXTAREA','SELECT'].includes(document.activeElement.tagName))return;if(e.key==='ArrowLeft'){CAL.sel=addd(CAL.sel,-1);CAL.ref=CAL.sel;rk()}else if(e.key==='ArrowRight'){CAL.sel=addd(CAL.sel,1);CAL.ref=CAL.sel;rk()}else if(e.key==='t'){CAL.sel=CAL.ref=TODAY();rk()}});
 
 /* ---------- Notes (hosted): upload files or write notes, shared across devices ---------- */
 let NSUB='all',NQ='',NC='all';
@@ -504,7 +491,7 @@ $('#conn').onclick=async()=>{let i={};try{i=await (await fetch('/api/info')).jso
  document.body.append(o);o.onclick=e=>{if(e.target===o||e.target.id==='cl')o.remove()}};
 $('#q').oninput=e=>{const v=e.target.value.trim().toLowerCase();let o=$('#sr');if(!v){o&&o.remove();return}
  const hits=[];subj().forEach(s=>{if((s.title+s.code+s.short).toLowerCase().includes(v))hits.push(['Subject',s.title,()=>go('study',s.code)]);s.resources.forEach(r=>{if(r.name.toLowerCase().includes(v))hits.push([s.short+' · '+r.kind,r.name,()=>window.open(r.url,'_blank')])})});
- (D.internships.internships||[]).forEach(i=>{if(i.title.toLowerCase().includes(v))hits.push(['Internship',i.title,()=>go('apply','int')])});(D.tasks.tasks||[]).forEach(x=>{if((x.title+x.note).toLowerCase().includes(v))hits.push(['Task',x.title,()=>go('apply','task')])});(D.mails.mails||[]).forEach(x=>{if((x.to+x.purpose).toLowerCase().includes(v))hits.push(['Mail',x.to,()=>go('apply','mail')])});(D.notes||[]).forEach(x=>{if(x.name.toLowerCase().includes(v))hits.push(['Note',x.name,()=>window.open(x.url,'_blank')])});
+ (D.notes||[]).forEach(x=>{if(x.name.toLowerCase().includes(v))hits.push(['Note',x.name,()=>window.open(x.url,'_blank')])});
  if(!o){o=document.createElement('div');o.id='sr';o.className='card';o.style.cssText='position:fixed;top:56px;left:12px;right:12px;max-width:640px;margin:auto;max-height:60vh;overflow:auto;z-index:25';document.body.append(o)}
  o.innerHTML=hits.slice(0,25).map((h,i)=>`<div class="row" data-i="${i}" style="padding:6px 0;cursor:pointer;border-bottom:1px solid var(--line)"><span class="pill">${esc(h[0])}</span><span class="sp sm">${esc(h[1])}</span></div>`).join('')||'<span class="mut">No match.</span>';
  o.onclick=ev=>{const r=ev.target.closest('[data-i]');if(r){hits[+r.dataset.i][2]();o.remove();$('#q').value=''}}};
