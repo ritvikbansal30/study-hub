@@ -505,7 +505,7 @@ function notesClick(e){const t=e.target.closest('[data-ndel]')||e.target.closest
  return true}
 const CK=['Admit card / hall ticket printed (IGNOU: download from the IGNOU site; not verified for this session)','Valid photo ID that matches your branch record','Pens, pencils, geometry box, calculator if allowed','Exam centre route and reporting time checked','Shift confirmed on the official date sheet'];
 const lk=x=>x.text?`href="#" data-note="${esc(x.id)}"`:`target="_blank" rel="noopener" href="${x.url}"`;
-const SCAT=[['annotated','Your notes'],['deck','Slide decks'],['notes','Study material'],['pyq','Past papers'],['assignment','Assignments'],['syllabus','Syllabus']];
+const SCAT=[['viva','Viva'],['annotated','Your notes'],['deck','Slide decks'],['notes','Study material'],['pyq','Past papers'],['assignment','Assignments'],['syllabus','Syllabus']];
 const STG=['Not started','Learning','Revised','Ready'];
 function study(){const ss=subj(),t=TODAY();if(sub){const s=ss.find(x=>x.code===sub);if(s)return subjView(s,t)}
  const row=s=>{const n=s.ex?dd(t,s.ex.date):null;return `<div class="srow" data-sub="${esc(s.code)}" style="--c:${colOf(s.code)}"><span class="itile">${esc(ini(s.short))}</span><div class="sp" style="min-width:0"><b>${esc(s.short)}</b></div>${n!==null&&n>=0?`<div class="when"><b>${n===0?'Today':n}</b><span>${n===0?'':'days'}</span></div>`:''}<span class="chev">›</span></div>`};
@@ -614,7 +614,7 @@ $('#q').oninput=e=>{const v=e.target.value.trim().toLowerCase();let o=$('#sr');i
  o.onclick=ev=>{const r=ev.target.closest('[data-i]');if(r){hits[+r.dataset.i][2]();o.remove();$('#q').value=''}}};
 if(HOSTED&&!SUPA){$('#conn').hidden=true;(async()=>{try{const dk=await claude.use('desktop');if(dk&&dk.install&&(await dk.install.state())==='available'){const b=$('#inst');b.hidden=false;b.onclick=()=>dk.install.request().catch(()=>{})}}catch{}})()}
 if(matchMedia('(max-width:640px)').matches)$('#q').placeholder='Search';
-const BUILD='1795991393';
+const BUILD='1795993752';
 if(SUPA)fetch('./index.html?v='+Date.now(),{cache:'no-store'}).then(r=>r.text()).then(async t=>{const m=t.match(/const BUILD='(\d+)'/);if(m&&m[1]!==BUILD&&sessionStorage.getItem('upd')!==m[1]){sessionStorage.setItem('upd',m[1]);try{(await caches.keys()).forEach(k=>caches.delete(k))}catch{}location.reload()}}).catch(()=>{});
 /* boot */
 S.load();
