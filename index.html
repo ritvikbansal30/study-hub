@@ -580,8 +580,11 @@ function bind(){const m=$('#main');const dr=$('#ndrop');if(dr){['dragover','drag
  m.onclick=e=>{if(notesClick(e))return;if(!e.target.closest('input,select,textarea,summary')&&calClick(e))return;const t=e.target.closest('[data-go]');if(t&&!e.target.closest('input,select,a')){go(t.dataset.go,t.dataset.sub||null);return}
   const c=e.target.closest('[data-sub]');if(c&&!e.target.closest('input,select,a,button')){go('study',c.dataset.sub);return}
   const b=e.target.closest('button,[id]');if(!b)return;const D2=b.dataset;
-  if(D2.mk){const s=subj().find(x=>x.code===D2.mk);const o=nModal(`<h3 style="margin:0 0 10px">Make notes with Claude</h3><div class="sm"><b>${esc(s.short)}</b></div><select id="mku2" style="width:100%;margin:10px 0">${s.units.map(u=>`<option>${esc(u)}</option>`).join('')}<option value="">Next unit without notes</option></select><div class="tiny mut">Runs on your Mac with your notes pipeline and your Claude plan. Can take an hour or more. Keep the notes worker open in Terminal.</div><div class="row" style="margin-top:14px"><button class="b p sp" id="mkgo">Yes, make notes</button><button class="b" data-x>Cancel</button></div>`);
-  o.querySelector('#mkgo').onclick=()=>{const u=o.querySelector('#mku2').value;o.remove();S.set('job:'+Date.now(),{subject:D2.mk,unit:u,status:'queued',at:Date.now()});S.sync();toast('Queued');KEEP=true;render()};return}
+  if(D2.mk){const s=subj().find(x=>x.code===D2.mk);const o=nModal(`<h3 style="margin:0 0 10px">Make notes with Claude</h3><div class="sm"><b>${esc(s.short)}</b></div><select id="mku2" style="width:100%;margin:10px 0">${s.units.map(u=>`<option>${esc(u)}</option>`).join('')}<option value="">Next unit without notes</option><option value="__all">All units, one after another</option><option value="__custom">Custom unit or topic…</option></select><div id="mkc" hidden style="display:grid;gap:8px;margin-bottom:10px"><input id="mkct" placeholder="Unit or topic name, e.g. DAA viva questions"><textarea id="mkcx" rows="3" placeholder="Topics to cover (optional)"></textarea></div><div class="tiny mut">Runs on your Mac with your notes pipeline and your Claude plan. Can take an hour or more. Keep the notes worker open in Terminal.</div><div class="row" style="margin-top:14px"><button class="b p sp" id="mkgo">Yes, make notes</button><button class="b" data-x>Cancel</button></div>`);
+  const sel=o.querySelector('#mku2'),mc=o.querySelector('#mkc');sel.onchange=()=>{mc.hidden=sel.value!=='__custom'};
+  o.querySelector('#mkgo').onclick=()=>{const u=sel.value,t=Date.now();let jobs;
+   if(u==='__all')jobs=s.units.map(x=>({unit:x}));else if(u==='__custom'){const n=o.querySelector('#mkct').value.trim();if(!n){toast('Type a unit or topic');return}jobs=[{unit:n,topics:o.querySelector('#mkcx').value.trim(),custom:true}]}else jobs=[{unit:u}];
+   o.remove();jobs.forEach((j,i)=>S.set('job:'+(t+i),{subject:D2.mk,...j,status:'queued',at:t+i}));S.sync();toast(jobs.length>1?jobs.length+' units queued':'Queued');KEEP=true;render()};return}
   if(D2.uc){const[c,i]=D2.uc.split(':'),k='u:'+c+':'+i;S.set(k,(S.get(k,0)+1)%4);rk();return}
   if(D2.jdel){S.del(D2.jdel);rk();return}
   if(D2.us){const[c,i,j]=D2.us.split(':');S.set('u:'+c+':'+i,+j);rk();return}
@@ -630,7 +633,7 @@ $('#q').oninput=e=>{const v=e.target.value.trim().toLowerCase();let o=$('#sr');i
  o.onclick=ev=>{const r=ev.target.closest('[data-i]');if(r){hits[+r.dataset.i][2]();o.remove();$('#q').value=''}}};
 if(HOSTED&&!SUPA){$('#conn').hidden=true;(async()=>{try{const dk=await claude.use('desktop');if(dk&&dk.install&&(await dk.install.state())==='available'){const b=$('#inst');b.hidden=false;b.onclick=()=>dk.install.request().catch(()=>{})}}catch{}})()}
 if(matchMedia('(max-width:640px)').matches)$('#q').placeholder='Search';
-const BUILD='1796303542';
+const BUILD='1796304031';
 if(SUPA)fetch('./index.html?v='+Date.now(),{cache:'no-store'}).then(r=>r.text()).then(async t=>{const m=t.match(/const BUILD='(\d+)'/);if(m&&m[1]!==BUILD&&sessionStorage.getItem('upd')!==m[1]){sessionStorage.setItem('upd',m[1]);try{(await caches.keys()).forEach(k=>caches.delete(k))}catch{}location.reload()}}).catch(()=>{});
 /* boot */
 S.load();
