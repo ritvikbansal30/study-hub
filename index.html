@@ -536,8 +536,8 @@ function notesV(){const N=D.notes||[];const cnt=c=>N.filter(n=>n.subject===c).le
 let NEDIT=false;
 const ROM={i:1,ii:2,iii:3,iv:4,v:5,vi:6,vii:7,viii:8};
 function nGroup(n){const c=n.cat||'',x=n.name.toLowerCase();if(c==='viva'||/viva/.test(x))return'viva';if(c==='practical'||/practical|lab file/.test(x))return'practical';if(c==='assignment'||/\btma\b|assignment/.test(x))return'assignment';if(c==='pyq'||/\bpyq\b/.test(x))return'pyq';if(c==='syllabus'||/syllabus/.test(x))return'syllabus';return'notes'}
-function nUnit(n){if(/complete|blocks?\s*\d+\s*-\s*\d+/i.test(n.name)&&!/deck\s+[ivx]+\b/i.test(n.name))return 0;const m=n.name.match(/\b(?:unit|block|deck)[\s_-]*([ivx]+|\d+)\b/i);if(!m)return -1;const k=m[1].toLowerCase();return ROM[k]||+k||-1}
-function nLabel(n){const c=n.cat||'';if(n.kind==='text')return'Typed note';if(c==='deck')return'Slides';if(c==='annotated')return /annotat|handwrit|boox|invert/i.test(n.name)?'Handwritten':'My notes';if(c==='notes')return'Study material';return'PDF'}
+function nUnit(n){if(/all units/i.test(n.name))return 0;if(/complete|blocks?\s*\d+\s*-\s*\d+/i.test(n.name)&&!/deck\s+[ivx]+\b/i.test(n.name))return 0;const m=n.name.match(/\b(?:unit|block|deck)[\s_-]*([ivx]+|\d+)\b/i);if(!m)return -1;const k=m[1].toLowerCase();return ROM[k]||+k||-1}
+function nLabel(n){const c=n.cat||'';if(n.kind==='text')return'Typed note';if(/all units|complete exam deck/i.test(n.name))return'One deck, all units';if(c==='deck')return'Slides';if(c==='annotated')return /annotat|handwrit|boox|invert/i.test(n.name)?'Handwritten':'My notes';if(c==='notes')return'Study material';return'PDF'}
 function nShort(n,code,title){let x=n.name.replace(/\.(pdf|md)$/i,'').replace(/[_]+/g,' ');x=x.replace(new RegExp('^.*?'+code.replace(/[-]/g,'[- ]?')+'\\s*-\\s*','i'),'');if(title)x=x.replace(new RegExp('^'+title.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')+'\\s*-?\\s*','i'),'');return x.trim()||n.name}
 function nChip(n,label){return `<span class="nchip" data-nopen="${esc(n.id)}"><span class="itile">${n.kind==='text'?'TXT':esc((extOf(n.name).slice(1)||'FILE').toUpperCase().slice(0,3))}</span>${esc(label)}${NEDIT?`<button class="edel" data-ndel="${esc(n.id)}" title="Delete">×</button>`:''}</span>`}
 function nSubject(code){const s=subOf(code)||{units:[],title:nName(code)},N=(D.notes||[]).filter(n=>n.subject===code);
@@ -696,7 +696,7 @@ $('#q').oninput=e=>{const v=e.target.value.trim().toLowerCase();let o=$('#sr');i
  o.onclick=ev=>{const r=ev.target.closest('[data-i]');if(r){hits[+r.dataset.i][2]();o.remove();$('#q').value=''}}};
 if(HOSTED&&!SUPA){$('#conn').hidden=true;(async()=>{try{const dk=await claude.use('desktop');if(dk&&dk.install&&(await dk.install.state())==='available'){const b=$('#inst');b.hidden=false;b.onclick=()=>dk.install.request().catch(()=>{})}}catch{}})()}
 if(matchMedia('(max-width:640px)').matches)$('#q').placeholder='Search';
-const BUILD='1796400509';
+const BUILD='1796400895';
 if(SUPA)fetch('./index.html?v='+Date.now(),{cache:'no-store'}).then(r=>r.text()).then(async t=>{const m=t.match(/const BUILD='(\d+)'/);if(m&&m[1]!==BUILD&&sessionStorage.getItem('upd')!==m[1]){sessionStorage.setItem('upd',m[1]);try{(await caches.keys()).forEach(k=>caches.delete(k))}catch{}location.reload()}}).catch(()=>{});
 /* boot */
 S.load();
