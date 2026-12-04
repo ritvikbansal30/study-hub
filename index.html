@@ -478,14 +478,18 @@ function events(){const o=[];
  return o.sort((a,b)=>a.d.localeCompare(b.d))}
 const evOn=d=>events().filter(e=>e.d<=d&&(e.e||e.d)>=d);
 const evCard=(e,t)=>{const n=dd(t,e.d);return `<div class="ecard" style="${tint(e.c)}" ${e.sub?`data-exam="${esc(e.id)}"`:''}><span class="itile" style="--c:${e.c}">${esc(ini(e.t))}</span><div class="sp" style="min-width:0"><b>${esc(e.t)}</b><div class="tiny mut">${pd(e.d).toLocaleDateString('en-GB',{weekday:'short',day:'numeric',month:'short'})}${e.time&&!/not confirmed/.test(e.time)?' · '+esc(e.time):''}</div></div><div class="edate"><b>${n===0?'Today':n===1?'Tmrw':n<0?'':n}</b><span>${n>1?'days':''}${n<0?fmts(e.d):''}</span></div>${e.ty==='event'?`<button class="edel" data-evdel="${esc(e.id)}">×</button>`:''}</div>`};
-function examSheet(id){const e=events().find(x=>x.id===id);if(!e)return;const s=subj().find(x=>x.code===e.sub),t=TODAY(),n=dd(t,e.d);
+function examSheet(id){let e=events().find(x=>x.id===id);const ex=exams().find(x=>x.id===id);
+ if(!e&&ex){const s0=subOf(ex.code);e={id:ex.id,d:ex.date,t:s0?s0.short:ex.title.replace(' (viva)',' viva'),sub:LABOF[ex.code]||ex.code,lab:!!LABOF[ex.code],code:ex.code,ty:'exam',time:ex.time,c:colOf(ex.code)}}
+ if(!e)return;const s=subj().find(x=>x.code===e.sub),t=TODAY(),n=dd(t,e.d);
  const st=s?s.st:[],ready=st.filter(x=>x>=3).length,nn=(D.notes||[]).filter(x=>x.subject===e.sub).length;
  const clash=events().filter(x=>x.d===e.d&&x.id!==e.id&&x.ty==='exam');
  const o=nModal(`<div class="etype" style="margin-bottom:4px">${n<0?'Done':n===0?'Today':n===1?'Tomorrow':'In '+n+' days'}</div><h3 style="margin:0">${esc(e.lab?e.t:s?s.title:e.t)}</h3>
  <div class="sm mut" style="margin:4px 0 12px">${esc(e.code||e.sub)} · ${pd(e.d).toLocaleDateString('en-GB',{weekday:'long',day:'numeric',month:'long'})}${e.time?' · '+esc(e.time):''}</div>
  ${clash.length?`<div class="card" style="padding:8px 12px;margin-bottom:10px;border-color:#e5484d"><b>Same day:</b> ${clash.map(c=>esc(c.t)).join(', ')}</div>`:''}
  ${s&&s.units.length?`<div class="sm" style="margin-bottom:6px"><b>${ready}/${s.units.length}</b> units ready</div><div style="display:grid;gap:4px;margin-bottom:12px">${s.units.map((u,i)=>`<div class="row tiny" style="gap:8px"><span class="st st${st[i]||0}" style="pointer-events:none">${STG[st[i]||0]}</span><span class="sp">${esc(u)}</span></div>`).join('')}</div>`:''}
+ ${ex?`<label class="row sm" style="margin-bottom:12px;gap:8px"><input type="checkbox" data-sit="${esc(ex.id)}" ${ex.sitting?'checked':''}> I'm sitting this exam${ex.sitting?'':' <span class="mut">(skipped: not in your calendar)</span>'}</label>`:''}
  <div class="row" style="flex-wrap:wrap;gap:8px"><button class="b p sp" data-xgo="study">Open in Study</button>${nn?`<button class="b sp" data-xgo="notes">Notes (${nn})</button>`:''}<button class="b" data-x>Close</button></div>`);
+ o.addEventListener('change',ev=>{const c=ev.target.closest('[data-sit]');if(c){S.set('sit:'+c.dataset.sit,c.checked);render();toast(c.checked?'Added back to your calendar':'Marked as skipped')}});
  o.addEventListener('click',ev=>{const b=ev.target.closest('[data-xgo]');if(!b)return;ev.stopPropagation();const w=b.dataset.xgo;closeThen(o,()=>w==='study'?go('study',e.sub):(NC=e.lab&&(D.notes||[]).some(x=>x.subject===e.sub&&x.cat==='viva')?'viva':'all',go('notes',null,{ns:e.sub})))},true)}
 document.addEventListener('keydown',e=>{if(e.target.closest&&e.target.closest('input,textarea,select'))return;if(e.key==='Escape'&&HS.modal){HS.modal.remove();return}
  const k={'1':'today','2':'exams','3':'study','4':'notes'}[e.key];if(k&&!e.metaKey&&!e.ctrlKey&&!e.altKey&&VIEWS[k]){const b=document.querySelector('#nav button[data-v="'+k+'"]');if(b)b.click()}});
@@ -497,7 +501,7 @@ function today(){const t=TODAY(),up=events().filter(e=>e.d>=t),nx=up.find(e=>e.t
 const CAL={ref:TODAY(),sel:TODAY()};
 function examsV(){const t=TODAY(),ref=pd(CAL.ref),y=ref.getFullYear(),mo=ref.getMonth();const first=new Date(y,mo,1),off=(first.getDay()+6)%7,n=new Date(y,mo+1,0).getDate();const ev=events();
  let g='';for(let i=0;i<off;i++)g+='<span></span>';for(let i=1;i<=n;i++){const d=iso(new Date(y,mo,i)),on=ev.filter(e=>e.d<=d&&(e.e||e.d)>=d);g+=`<button class="cday ${d===t?'tod':''} ${d===CAL.sel?'sel':''} ${on.length?'has':''} ${d<t?'old':''}" data-cd="${d}" style="--c:${on[0]?on[0].c:'transparent'}"><span>${i}</span>${on.length>1?`<em>${on.length}</em>`:''}</button>`}
- const sel=evOn(CAL.sel),up=ev.filter(e=>e.d>=t);let ag='',lastM='',prev=null;
+ const sel=evOn(CAL.sel),sid=new Set(sel.map(e=>e.id)),up=ev.filter(e=>e.d>=t&&!sid.has(e.id));let ag='',lastM='',prev=null;
  up.forEach(e=>{const m=pd(e.d).toLocaleDateString('en-GB',{month:'long'});if(m!==lastM){ag+=`<div class="nsort" style="margin-top:18px">${m}</div>`;lastM=m}
   ag+=evCard(e,t)});
  return `<div class="row" style="margin-top:12px"><div class="ntitle sp" style="margin:0">${ref.toLocaleDateString('en-GB',{month:'long'})}</div><button class="cnav" data-cn="-1">‹</button><button class="cnav" data-cn="0">Today</button><button class="cnav" data-cn="1">›</button></div>
@@ -505,7 +509,7 @@ function examsV(){const t=TODAY(),ref=pd(CAL.ref),y=ref.getFullYear(),mo=ref.get
  <div class="row" style="margin-top:18px"><div class="nsort sp" style="margin:0">${CAL.sel===t?'Today':fmt(CAL.sel)}</div><button class="cnav" id="evnew">+ Add</button></div>
  ${sel.map(e=>evCard(e,t)).join('')||'<div class="empty">Nothing on this day.</div>'}
  <div class="ntitle" style="font-size:22px;margin-top:26px">Coming up</div>${ag||'<div class="empty">Nothing scheduled.</div>'}
- <details class="fold"><summary>Exams I'm sitting</summary><div class="card" style="margin-top:8px">${exams().sort((a,b)=>a.date.localeCompare(b.date)).map(e=>`<label class="row" style="padding:6px 0"><input type="checkbox" data-sit="${esc(e.id)}" ${e.sitting?'checked':''}><span class="sp">${esc((subOf(e.code)||{short:e.title}).short)}</span><span class="tiny">${fmts(e.date)}</span></label>`).join('')}</div></details>`}
+ <details class="fold"><summary>Exams I'm sitting</summary><div class="card" style="margin-top:8px">${exams().sort((a,b)=>a.date.localeCompare(b.date)).map(e=>`<label class="row" style="padding:6px 0"><input type="checkbox" data-sit="${esc(e.id)}" ${e.sitting?'checked':''}><span class="sp" data-exam="${esc(e.id)}" style="cursor:pointer;${e.sitting?'':'opacity:.55;text-decoration:line-through'}">${esc((subOf(e.code)||{short:e.title}).short)}${/lab/i.test(e.id)?' (lab viva)':''}</span><span class="tiny">${fmts(e.date)}</span></label>`).join('')}</div></details>`}
 function calClick(e){const t=e.target.closest('[data-cn],[data-cd],[data-evdel],#evnew,[data-wd]');if(!t)return false;const d=t.dataset;
  if(d.wd){CAL.sel=CAL.ref=d.wd;go('exams');return true}
  if(d.cn!==undefined){const n=+d.cn;if(n===0){CAL.ref=CAL.sel=TODAY()}else{const x=pd(CAL.ref);x.setDate(1);x.setMonth(x.getMonth()+n);CAL.ref=iso(x)}rk()}
@@ -640,7 +644,7 @@ function apply(){const t=TODAY(),T=sub||'int';const st=['todo','in-progress','su
 
 /* ---------- events ---------- */
 function bind(){const m=$('#main');const dr=$('#ndrop');if(dr){['dragover','dragenter'].forEach(x=>dr.addEventListener(x,e=>{e.preventDefault();dr.style.borderColor='var(--acc)'}));['dragleave','drop'].forEach(x=>dr.addEventListener(x,e=>{e.preventDefault();dr.style.borderColor=''}));dr.addEventListener('drop',e=>nUpload(e.dataTransfer.files,upSub()))}
- m.onclick=e=>{const up=e.target.closest('[data-up]');if(up){upTo(up.dataset.up,null,up.dataset.upns);return}const xc=e.target.closest('[data-exam]');if(xc&&!e.target.closest('button.edel')){examSheet(xc.dataset.exam);return}if(notesClick(e))return;if(!e.target.closest('input,select,textarea,summary')&&calClick(e))return;const t=e.target.closest('[data-go]');if(t&&!e.target.closest('input,select,a')){go(t.dataset.go,t.dataset.sub||null);return}
+ m.onclick=e=>{const up=e.target.closest('[data-up]');if(up){upTo(up.dataset.up,null,up.dataset.upns);return}const xc=e.target.closest('[data-exam]');if(xc&&!e.target.closest('button.edel')){e.preventDefault();examSheet(xc.dataset.exam);return}if(notesClick(e))return;if(!e.target.closest('input,select,textarea,summary')&&calClick(e))return;const t=e.target.closest('[data-go]');if(t&&!e.target.closest('input,select,a')){go(t.dataset.go,t.dataset.sub||null);return}
   const c=e.target.closest('[data-sub]');if(c&&!e.target.closest('input,select,a,button')){go('study',c.dataset.sub);return}
   const b=e.target.closest('button,[id]');if(!b)return;const D2=b.dataset;
   if(D2.mk){const s=subj().find(x=>x.code===D2.mk);const o=nModal(`<h3 style="margin:0 0 10px">Make notes with Claude</h3><div class="sm"><b>${esc(s.short)}</b></div><select id="mku2" style="width:100%;margin:10px 0"><option value="__combined" ${progOf(s.code)==='bsc'?'selected':''}>All units in one complete deck</option>${s.units.map(u=>`<option>${esc(u)}</option>`).join('')}<option value="">Next unit without notes</option><option value="__all">Each unit as its own deck</option><option value="__custom">Custom unit or topic…</option></select><div id="mkc" hidden style="display:grid;gap:8px;margin-bottom:10px"><input id="mkct" placeholder="Unit or topic name, e.g. DAA viva questions"><textarea id="mkcx" rows="3" placeholder="Topics to cover (optional)"></textarea></div><div class="tiny mut">Runs on your Mac with your notes pipeline and your Claude plan. Can take an hour or more. Keep the notes worker open in Terminal.</div><div class="row" style="margin-top:14px"><button class="b p sp" id="mkgo">Yes, make notes</button><button class="b" data-x>Cancel</button></div>`);
@@ -696,7 +700,7 @@ $('#q').oninput=e=>{const v=e.target.value.trim().toLowerCase();let o=$('#sr');i
  o.onclick=ev=>{const r=ev.target.closest('[data-i]');if(r){hits[+r.dataset.i][2]();o.remove();$('#q').value=''}}};
 if(HOSTED&&!SUPA){$('#conn').hidden=true;(async()=>{try{const dk=await claude.use('desktop');if(dk&&dk.install&&(await dk.install.state())==='available'){const b=$('#inst');b.hidden=false;b.onclick=()=>dk.install.request().catch(()=>{})}}catch{}})()}
 if(matchMedia('(max-width:640px)').matches)$('#q').placeholder='Search';
-const BUILD='1796400895';
+const BUILD='1796406988';
 if(SUPA)fetch('./index.html?v='+Date.now(),{cache:'no-store'}).then(r=>r.text()).then(async t=>{const m=t.match(/const BUILD='(\d+)'/);if(m&&m[1]!==BUILD&&sessionStorage.getItem('upd')!==m[1]){sessionStorage.setItem('upd',m[1]);try{(await caches.keys()).forEach(k=>caches.delete(k))}catch{}location.reload()}}).catch(()=>{});
 /* boot */
 S.load();
