@@ -440,7 +440,9 @@ function loginView(){$('#nav').innerHTML='';$('#main').innerHTML=`<div class="ca
   const r=await SB.c.auth.signInWithPassword(cred);if(r.error)$('#lerr').textContent=r.error.message;else location.reload()}}
 /* ---------- data ---------- */
 var D=null;
-async function loadData(){if(SUPA){if(!(await SB.init())){loginView();throw 0}if(SB.role==='pending'||SB.role==='blocked'){pendingView();throw 0}if(SB.friend){D=Object.assign({},EMPTY);await SB.loadNotes();friendView();throw 0}await SB.load();if(SB.role==='owner'){const fr=$('#fr');fr.hidden=false;fr.onclick=friendsAdmin;pendingCount()}$('#conn').textContent='Sign out';$('#conn').onclick=async()=>{await SB.c.auth.signOut();location.reload()};return}
+async function loadData(){if(SUPA){if(!(await SB.init())){loginView();throw 0}if(SB.role==='pending'||SB.role==='blocked'){pendingView();throw 0}if(SB.friend){D=Object.assign({},EMPTY);await SB.loadNotes();friendView();throw 0}await SB.load();if(SB.role==='owner'){const fr=$('#fr');fr.hidden=false;fr.onclick=friendsAdmin;pendingCount()}$('#conn').textContent='Sign out';
+ /* pick up notes synced from Inkboard: reload the notes list every 2 hours while the app is open (and when you come back to it after 2 hours) */
+ {let last=Date.now();const due=async()=>{if(document.hidden||Date.now()-last<2*3600e3-6e4)return;last=Date.now();try{await SB.loadNotes();if(!busy())rk()}catch{}};setInterval(due,5*60e3);document.addEventListener('visibilitychange',due)}$('#conn').onclick=async()=>{await SB.c.auth.signOut();location.reload()};return}
  if(HOSTED){D=window.SEED;D.notes=[];setPill();Cloud.init();return}
  try{const r=await fetch('/api/data');if(!r.ok)throw 0;D=await r.json();S.online=true;try{localStorage.setItem('hubdata',JSON.stringify(D))}catch{};S.merge(D.state)}
  catch{try{D=JSON.parse(localStorage.getItem('hubdata'))}catch{}D=D||window.SNAPSHOT;S.online=false}
