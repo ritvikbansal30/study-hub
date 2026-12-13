@@ -16,13 +16,13 @@
 --red:#ff8a70;--redbg:#3a1e17;--amb:#e8b765;--ambbg:#33280f;--grn:#7fd3a1;--grnbg:#173024;--sh:0 1px 0 #ffffff08 inset,0 10px 30px -18px #000;color-scheme:dark}
 *{box-sizing:border-box}html,body{overflow-x:hidden}
 body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 var(--fb);letter-spacing:-.003em;-webkit-font-smoothing:antialiased;
- display:grid;grid-template-columns:240px minmax(0,1fr);grid-template-areas:"nav top" "nav main";min-height:100vh}
+ display:grid;grid-template-columns:240px minmax(0,1fr);grid-template-areas:"nav top" "nav main";grid-template-rows:auto 1fr;min-height:100vh}
 body:before{content:"";position:fixed;inset:0;pointer-events:none;opacity:.35;z-index:0;background-image:radial-gradient(#00000010 1px,transparent 1px);background-size:3px 3px}
 :root[data-theme=dark] body:before{opacity:.15;background-image:radial-gradient(#ffffff14 1px,transparent 1px)}
 h1,h2,h3{font-family:var(--fd);font-weight:600;letter-spacing:-.02em}
 a{color:var(--acc)}
 /* ---- sidebar ---- */
-nav#nav{grid-area:nav;position:sticky;top:0;height:100vh;display:flex;flex-direction:column;gap:4px;padding:26px 16px;border-right:1px solid var(--line);background:var(--bg);z-index:6}
+nav#nav{grid-area:nav;grid-row:1/span 2;position:sticky;top:0;height:100vh;align-self:start;display:flex;flex-direction:column;gap:4px;padding:26px 16px;border-right:1px solid var(--line);background:var(--bg);z-index:6}
 nav .brand{display:flex;align-items:center;gap:10px;padding:0 10px 26px;font:600 22px/1 var(--fd);letter-spacing:-.03em}
 nav .brand i{width:34px;height:34px;border-radius:11px;background:var(--ink);color:var(--bg);display:grid;place-items:center;font:italic 600 19px var(--fd)}
 nav .brand em{color:var(--acc);font-style:italic}
@@ -40,7 +40,7 @@ header #q{flex:1;max-width:460px;border:1px solid var(--line);background:var(--c
 header #q:focus{outline:2px solid var(--acc);outline-offset:1px}
 header .b{margin-left:0}header #sync{margin-left:auto}
 #conn{display:none!important}
-main#main{grid-area:main;width:100%;max-width:1120px;padding:8px 36px 80px;position:relative;z-index:1}
+main#main{grid-area:main;align-self:start;width:100%;max-width:1120px;padding:8px 36px 80px;position:relative;z-index:1}
 /* ---- primitives ---- */
 .card{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:18px;margin-bottom:14px;box-shadow:var(--sh)}
 .row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}.sp{flex:1}.mut{color:var(--mut)}.sm{font-size:13.5px}.tiny{font-size:12px}
